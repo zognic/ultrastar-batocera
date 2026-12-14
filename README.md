@@ -104,7 +104,12 @@ cover. UltraStar picks up new songs the next time it starts (or press R3 in the 
 - **Not wanted on this machine?** Add `karaoke.syncer=0` to `/userdata/system/batocera.conf` before the first
   start. Nothing already installed is removed.
 
-How it works on Batocera: four small add-ons (in `~/.local/share/usdb_syncer/addons/`, from [`syncer/addons`](syncer/addons))
+Everything of USDB Syncer is in **`/userdata/system/usdb_syncer/`**: the program, deno, its settings
+(`config/`), its database, log and add-ons (`data/usdb_syncer/`) and its cache (`cache/`). To back it up or remove
+it, that folder is all there is. The settings and database of an earlier install (`~/.config/bohning`,
+`~/.local/share/usdb_syncer`) are moved there once.
+
+How it works on Batocera: four small add-ons (in `data/usdb_syncer/addons/`, from [`syncer/addons`](syncer/addons))
 provide the in-memory keyring, the full-screen window, the song protection and the YouTube cookies. The Linux
 build of USDB Syncer does not include **deno**, the JavaScript runtime yt-dlp needs for YouTube, so the service
 installs the version USDB Syncer is built with in `/userdata/system/usdb_syncer/bin/`.
@@ -214,8 +219,7 @@ To install new releases automatically at boot instead, add `karaoke.autoupdate=1
 | `/userdata/system/configs/ultrastar/` | AppImage, `config.ini`, themes, fonts, scores, avatars, `launch.sh`, `apply-options.py`, log |
 | `/userdata/system/.ultrastardx` | link to the folder above |
 | `/userdata/roms/karaoke/` | songs, `UltraStar Deluxe.sh` and `USDB Syncer.sh` (+ `.keys`), `gamelist.xml` |
-| `/userdata/system/usdb_syncer/` | USDB Syncer program, `launch.sh`, `bin/deno`, your optional `youtube-cookies.txt` |
-| `/userdata/system/.local/share/usdb_syncer/addons/` | the four `batocera_*.py` add-ons |
+| `/userdata/system/usdb_syncer/` | all of USDB Syncer: program, `launch.sh`, `bin/deno`, `config/` (settings), `data/usdb_syncer/` (database, log, `addons/`), `cache/`, your optional `youtube-cookies.txt` |
 | `/userdata/system/batocera.conf` | `karaoke.emulator=sh`, `karaoke.core=sh`, `karaoke.bezel=none`, chosen options |
 
 ## Uninstall
@@ -226,9 +230,8 @@ rm /userdata/system/services/ultrastar
 rm /userdata/system/configs/emulationstation/es_systems_ultrastar.cfg \
    /userdata/system/configs/emulationstation/es_features_ultrastar.cfg
 sed -i '/^karaoke\./d' /userdata/system/batocera.conf
-# USDB Syncer (its settings and database stay in ~/.config/bohning and ~/.local/share/usdb_syncer)
-rm -r /userdata/system/usdb_syncer "/userdata/roms/karaoke/USDB Syncer.sh" "/userdata/roms/karaoke/USDB Syncer.sh.keys" \
-      /userdata/system/.local/share/usdb_syncer/addons/batocera_*.py
+# USDB Syncer, with its settings and database
+rm -r /userdata/system/usdb_syncer "/userdata/roms/karaoke/USDB Syncer.sh" "/userdata/roms/karaoke/USDB Syncer.sh.keys"
 ```
 
 Songs (`roms/karaoke`) and data (`configs/ultrastar`) stay in place.

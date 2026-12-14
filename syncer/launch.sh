@@ -14,6 +14,19 @@ export QT_QPA_PLATFORM=wayland
 export QT_SCALE_FACTOR=${USDB_SCALE:-1.5}      # readable from the sofa
 export PATH="$DIR/bin:$PATH"                   # deno: JavaScript runtime yt-dlp needs for YouTube
 
+# Everything of USDB Syncer stays in this folder: settings (config/), database, log and
+# add-ons (data/usdb_syncer/), song list cache (cache/).
+export XDG_CONFIG_HOME="$DIR/config" XDG_DATA_HOME="$DIR/data" XDG_CACHE_HOME="$DIR/cache"
+
+# Data of an earlier install (default places in /userdata/system) is moved here once.
+move_once() { [ -e "$1" ] && [ ! -e "$2" ] && mkdir -p "$(dirname "$2")" && mv "$1" "$2"; }
+if ! pgrep -f "USDB_Syncer-.*-Linux" >/dev/null; then
+    move_once /userdata/system/.local/share/usdb_syncer "$DIR/data/usdb_syncer"
+    move_once /userdata/system/.config/bohning/usdb_syncer.conf "$DIR/config/bohning/usdb_syncer.conf"
+    move_once /userdata/system/.cache/usdb_syncer "$DIR/cache/usdb_syncer"
+    rmdir /userdata/system/.config/bohning 2>/dev/null   # only if left empty
+fi
+
 cd "$DIR" || exit 1
 "$APP" --songpath "$SONGS"
 # show the new songs in EmulationStation
