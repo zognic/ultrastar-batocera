@@ -38,7 +38,7 @@ Le service est un petit installateur. À son premier démarrage, il télécharge
    copie les polices de secours depuis l'AppImage, et vérifie s'il existe une **nouvelle release** de ce dépôt.
 
 Le service ne supprime et n'écrase jamais rien d'autre que les fichiers qu'il génère lui-même.
-Avant de modifier `config.ini`, il en garde une copie (`config.ini.avant-service`, puis `config.ini.bak`).
+Avant de modifier `config.ini`, il en garde une copie (`config.ini.before-service`, puis `config.ini.bak`).
 
 ## Installation
 

@@ -40,7 +40,7 @@ The service is a small installer. On its first start it downloads the latest rel
    copies the fallback fonts from the AppImage, and checks for a **new release** of this repository.
 
 The service never deletes or overwrites anything except the files it generates itself.
-Before changing `config.ini`, it keeps a copy (`config.ini.avant-service`, then `config.ini.bak`).
+Before changing `config.ini`, it keeps a copy (`config.ini.before-service`, then `config.ini.bak`).
 
 ## Installation
 
@@ -197,7 +197,7 @@ Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0 (official Linux 
   settings that crash UltraStar).
 - `tools/make_bg.py`, `tools/make_tex.py`: generate the backgrounds and the first textures (Python + Pillow).
 
-The service, its log messages and the EmulationStation option labels are in French.
+The service and its log messages are in English; the EmulationStation option labels are in French.
 
 ## Licences
 
