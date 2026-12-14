@@ -1,14 +1,14 @@
 #!/bin/bash
-# Fabrique les fichiers d'une release dans dist/ :
-#   ultrastar-neon-theme.tar.gz : thème Neon + police Inter + fonts.ini + images de la fiche ES
-#                                 (téléchargé par le service)
-#   ultrastar-standalone        : le service avec le thème intégré (installation sans internet)
-# Usage : tools/build-release.sh   (depuis la racine du dépôt)
+# Builds the release files in dist/:
+#   ultrastar-neon-theme.tar.gz : Neon theme + Inter font + fonts.ini + EmulationStation images
+#                                 (downloaded by the service)
+#   ultrastar-standalone        : the service with the theme built in (offline install)
+# Usage: tools/build-release.sh   (from the repository root)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p dist
 
-# archive sans métadonnées personnelles (propriétaire root, pas d'attributs macOS)
+# archive without personal metadata (owner root, no macOS attributes)
 if tar --version 2>/dev/null | grep -q bsdtar; then
     COPYFILE_DISABLE=1 tar --no-xattrs --uname root --gname root --uid 0 --gid 0 \
         -czf dist/ultrastar-neon-theme.tar.gz -C theme themes fonts media

@@ -1,22 +1,23 @@
-# Thème UltraStar « Neon » (skin « Nuit »)
+# UltraStar "Neon" theme (skin "Nuit")
 
-Installé dans /userdata/system/configs/ultrastar/ (= ~/.ultrastardx) :
-- themes/Neon.ini          : thème (BaseTheme=Modern) — copie de référence = theme/themes/Neon.ini
-- themes/Neon/Nuit.ini     : skin (textures ; entrées ajoutées NeonVideoFrame, NeonPanelTop/Bottom, NeonR1, NeonLogo)
+Installed in /userdata/system/configs/ultrastar/ (= ~/.ultrastardx):
+- themes/Neon.ini          : theme (BaseTheme=Modern) — reference copy = theme/themes/Neon.ini
+- themes/Neon/Nuit.ini     : skin (textures; added entries NeonVideoFrame, NeonPanelTop/Bottom, NeonR1, NeonLogo)
 - themes/Neon/*.png|jpg    : textures
-- fonts/fonts.ini + fonts/Inter/ : police Inter (1re police = interface), Stretch=0.75 partout
+- fonts/fonts.ini + fonts/Inter/ : Inter font (first font = interface font), Stretch=0.75 everywhere
 - config.ini : Theme=Neon, Skin=Nuit, Color=Violet, LyricsFont=Inter
 
-Règles apprises :
-- UltraStar dessine en 800x600 étiré en 16/9 : dessiner chaque texture à l'aspect ÉCRAN
-  (largeur x2,4 / hauteur x1,8 par unité virtuelle) puis la redimensionner à la taille de la texture.
-- Pochettes/avatars/cadres : W = 0,75 × H.
-- Type=Colorized ne change que la teinte (saturation/luminosité gardées) ; Type=Transparent multiplie.
-- Ne pas retirer FadeTex de [DefaultFadeButton] (plantage 217). Type=Transparent sur [SongListSelectSong] plante.
-- Relancer trop vite après un kill peut planter à l'init OpenGL : attendre quelques secondes.
+Lessons learned:
+- UltraStar draws in 800x600 and stretches it to 16:9: draw every texture at SCREEN aspect
+  (width x2.4 / height x1.8 per virtual unit), then resize it to the texture size.
+- Covers / avatars / frames: W = 0.75 × H.
+- A section present in Neon.ini replaces the whole Modern section (inheritance is per section).
+- Type=Colorized only replaces the hue (saturation and value are kept); Type=Transparent multiplies.
+- Do not remove FadeTex from [DefaultFadeButton] (crash, exit 217). Type=Transparent on [SongListSelectSong] crashes.
+- Relaunching too quickly after a kill can crash at OpenGL init: wait a few seconds.
 
-Outils de ce dossier :
-- build-release.sh : fabrique l'archive du thème et la version autonome du service (dossier dist/).
-- make_bg.py : fonds 1920x1080 (dégradé nuit, halos néon, vignette, grain). Usage : python3 make_bg.py <dossier>.
-- make_tex.py : premières textures (boutons, barres). Plusieurs ont été redessinées ensuite à l'aspect écran :
-  les fichiers de theme/themes/Neon/ font foi.
+Tools in this folder:
+- build-release.sh : builds the theme archive and the standalone service (dist/ folder).
+- make_bg.py : 1920x1080 backgrounds (night gradient, neon glows, vignette, grain). Usage: python3 make_bg.py <folder>.
+- make_tex.py : first textures (buttons, bars). Several were later redrawn at screen aspect:
+  the files in theme/themes/Neon/ are the reference.

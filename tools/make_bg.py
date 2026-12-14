@@ -1,4 +1,4 @@
-"""Génère les fonds du thème Neon (1920x1080) : dégradé nuit + halos néon flous + vignette + grain."""
+"""Generates the Neon theme backgrounds (1920x1080): night gradient + blurred neon glows + vignette + grain."""
 import random, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
