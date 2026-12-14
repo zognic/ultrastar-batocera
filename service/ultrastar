@@ -1,5 +1,5 @@
 #!/bin/bash
-# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.6.0
+# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.6.1
 # Repository: https://github.com/zognic/ultrastar-batocera
 #
 #   batocera-services enable ultrastar   -> run at every boot
@@ -25,13 +25,13 @@
 #   3. adds base settings to config.ini without overwriting existing values;
 #   4. sets up the system in batocera.conf (sh emulator, never any decoration);
 #   5. in the background: AppImage, fallback fonts, repository release, USDB Syncer if turned on.
-# USDB Syncer is installed only with karaoke.syncer=1 in batocera.conf (EmulationStation: Karaoké
-# system options → SONG DOWNLOADER). Turned off, an existing install is kept but no longer updated.
+# USDB Syncer is installed only with karaoke.syncer=1 in batocera.conf (EmulationStation: Main menu →
+# Game settings → Per system advanced configuration → Karaoké → SONG DOWNLOADER). Turned off, an existing install is kept but no longer updated.
 # On a first install with no songs yet, one example song is downloaded (public domain, see below).
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.6.0
+SERVICE_VERSION=v1.6.1
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -58,6 +58,8 @@ cover.png:ad20dfac32fd89b4665301c0d0502457011e9a6b35e8410b7f8e5e1a7af5726f
 background.jpg:c166aed854dce800911ba54b455a339c8761a85f9ff2cd39c15714ac17fe7419
 license.txt:96fe18b723691db1898ebaaaacf82a6b1690f45565f1e49e57a56fb5ee98bfb6"
 LOG=$CFG/service.log
+# previous version of this service, kept outside system/services (Batocera warns about extra files there)
+SELF_BAK=$CFG/backups/ultrastar.service.bak
 SELF=$(readlink -f "$0")
 
 mkdir -p "$CFG"
@@ -453,7 +455,7 @@ syncer_status() {
     app=$(syncer_app)
     if ! syncer_enabled; then
         if [ -n "$app" ]; then echo "installed, turned off: no longer updated (karaoke.syncer=1 to turn it on)"
-        else echo "off (optional: EmulationStation > Karaoké system options > SONG DOWNLOADER)"; fi
+        else echo "off (optional: Game settings > Per system advanced configuration > Karaoké > SONG DOWNLOADER)"; fi
         return
     fi
     [ -n "$app" ] || { echo "turned on, not installed yet (run: $SELF syncer)"; return; }
@@ -551,9 +553,9 @@ install_release() {
     # new file then rename: bash keeps reading the old one while it runs
     if ! has_payload && [ -f "$src/service/ultrastar" ] && bash -n "$src/service/ultrastar" \
         && ! cmp -s "$src/service/ultrastar" "$SELF"; then
-        cp -a "$SELF" "$SELF.bak"
+        mkdir -p "$(dirname "$SELF_BAK")" && cp -a "$SELF" "$SELF_BAK"
         cp "$src/service/ultrastar" "$SELF.new" && chmod 755 "$SELF.new" && mv -f "$SELF.new" "$SELF"
-        log "service updated (previous version: $SELF.bak)"
+        log "service updated (previous version: $SELF_BAK)"
     fi
     cat "$src/VERSION" > "$CFG/release.version"
     log "release $(cat "$src/VERSION") installed"
@@ -606,6 +608,9 @@ case "$1" in
         [ -n "$(seed_config 0)" ] && log "config.ini: base settings added"
         set_defaults
         adopt_syncer
+        # up to v1.6.0 the previous service was kept as services/ultrastar.bak
+        [ -f "$SELF.bak" ] && mkdir -p "$(dirname "$SELF_BAK")" && mv -f "$SELF.bak" "$SELF_BAK" \
+            && log "previous service moved to $SELF_BAK"
         ( update_appimage; ensure_fonts; check_release; install_example_song 0
           syncer_enabled && { migrate_syncer_data; ensure_syncer_files; }; update_syncer ) </dev/null >/dev/null 2>&1 &
         ;;
@@ -624,7 +629,8 @@ case "$1" in
         adopt_syncer
         if ! syncer_enabled; then
             echo "USDB Syncer is optional and turned off. To install it, turn it on in EmulationStation"
-            echo "(Karaoké system options > SONG DOWNLOADER) or set karaoke.syncer=1, then run this again."
+            echo "(Main menu > Game settings > Per system advanced configuration > Karaoké > SONG DOWNLOADER)"
+            echo "or set karaoke.syncer=1 in batocera.conf, then run this again."
         else
             migrate_syncer_data
             tmp=$(mktemp -d)

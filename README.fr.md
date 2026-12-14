@@ -45,28 +45,41 @@ Avant de modifier `config.ini`, il en garde une copie (`config.ini.before-servic
 
 ## Installation
 
-Depuis un autre ordinateur, via le partage réseau de Batocera (`\\BATOCERA\share`), copiez
-[`service/ultrastar`](service/ultrastar) dans `system/services/`. Ou en SSH :
+La machine Batocera doit avoir internet. Trois étapes, sans taper de commande :
+
+**1. Copiez le fichier du service.** Sur un autre ordinateur, téléchargez [ce fichier](https://raw.githubusercontent.com/zognic/ultrastar-batocera/main/service/ultrastar)
+(clic droit → *Enregistrer le lien sous*). Il doit s'appeler exactement **`ultrastar`**, sans extension : si le
+navigateur enregistre `ultrastar.txt`, renommez-le (affichez les extensions de fichiers pour vérifier). Ouvrez le
+partage réseau de Batocera (`\\BATOCERA\share` sous Windows, `smb://batocera/share` sous macOS et Linux) et
+copiez le fichier dans **`system/services/`** (créez le dossier `services` s'il n'existe pas).
+
+**2. Activez-le.** Dans EmulationStation : **Menu principal → Paramètres système → Services → ULTRASTAR → On**
+(en anglais : *Main menu → System settings → Services*).
+
+**3. Redémarrez Batocera** (Menu principal → Quitter → Redémarrer), puis patientez quelques minutes : le
+service télécharge UltraStar (~60 Mo) et le thème en arrière-plan. Le système **Karaoké** apparaît ensuite dans
+EmulationStation (sinon : Menu principal → Paramètres des jeux → Mettre à jour les listes de jeux).
+
+C'est tout. Ensuite, si vous voulez : [ajouter des chansons](#ajouter-des-chansons) et
+[activer USDB Syncer](#avec-usdb-syncer-facultatif).
+
+**Ou en SSH** (même résultat) :
 
 ```bash
-curl -fsSL -o /userdata/system/services/ultrastar \
-  https://raw.githubusercontent.com/zognic/ultrastar-batocera/main/service/ultrastar
+curl -fsSL -o /userdata/system/services/ultrastar https://raw.githubusercontent.com/zognic/ultrastar-batocera/main/service/ultrastar
 chmod +x /userdata/system/services/ultrastar
-batocera-services enable ultrastar     # au démarrage
+batocera-services enable ultrastar     # à chaque démarrage
 batocera-services start ultrastar      # tout de suite
 ```
 
-L'AppImage (~60 Mo) et le thème se téléchargent en arrière-plan (ainsi qu'USDB Syncer, ~270 Mo avec deno, si
-vous l'activez) : comptez quelques minutes, puis rechargez la liste
-des jeux d'EmulationStation (ou redémarrez). Le journal est dans
-`/userdata/system/configs/ultrastar/service.log`.
+Le journal du service est dans `/userdata/system/configs/ultrastar/service.log`.
 
 **Sans internet sur la Batocera** : prenez `ultrastar-standalone` dans la
 [dernière release](https://github.com/zognic/ultrastar-batocera/releases/latest). C'est le même service, avec
 toute la release intégrée. Renommez-le en `ultrastar` dans `system/services/`. Il ne se remplace pas lui-même lors
 d'un `upgrade` : téléchargez le nouveau `ultrastar-standalone` pour le mettre à jour. L'AppImage, elle, doit alors être déposée à
 la main dans `/userdata/system/configs/ultrastar/` (puis lien `UltraStarDeluxe.AppImage` vers ce fichier).
-USDB Syncer a de toute façon besoin d'internet : il s'installe la première fois que la machine est en ligne.
+USDB Syncer, s'il est activé, a de toute façon besoin d'internet.
 
 Quittez UltraStar avant de lancer le service : il ne touche ni au thème ni à `config.ini` pendant que le jeu tourne.
 
@@ -106,11 +119,15 @@ paroles depuis [usdb.animux.de](https://usdb.animux.de) (compte gratuit nécessa
 YouTube. **Il est désactivé par défaut**, car ces chansons sont pour la plupart protégées par le droit d'auteur
 (voir [Mentions légales](#mentions-légales)).
 
-**Pour l'activer :** dans EmulationStation, options du système Karaoké → **SONG DOWNLOADER** → *USDB SYNCER* →
-**On** (ou `karaoke.syncer=1` dans `/userdata/system/batocera.conf`). La description de l'option dit exactement ce
-qu'elle fait. Au démarrage suivant de Batocera (internet nécessaire), le service télécharge USDB Syncer et deno, les
-tient à jour, et ajoute **« USDB Syncer — Add songs »** au système Karaoké, réglé pour télécharger dans
-`roms/karaoke`. Pour l'installer tout de suite : `/userdata/system/services/ultrastar syncer`.
+**Pour l'activer :**
+1. Dans EmulationStation : **Menu principal → Paramètres des jeux → Configuration avancée par système → Karaoké →
+   SONG DOWNLOADER → USDB SYNCER (SONG DOWNLOADER) → On**. La description de l'option dit exactement ce qu'elle fait.
+2. **Redémarrez Batocera** et patientez quelques minutes (internet nécessaire, ~270 Mo) : le service télécharge
+   USDB Syncer et deno, et ajoute **« USDB Syncer — Add songs »** au système Karaoké, réglé pour télécharger dans
+   `roms/karaoke`. Il le tient ensuite à jour.
+
+En SSH, c'est `karaoke.syncer=1` dans `/userdata/system/batocera.conf`, puis
+`/userdata/system/services/ultrastar syncer` pour l'installer tout de suite.
 Désactivé à nouveau, USDB Syncer n'est plus mis à jour (rien n'est supprimé : effacez `/userdata/system/usdb_syncer`
 et les deux fichiers `USDB Syncer.sh*` pour le désinstaller). Une machine qui l'avait déjà (v1.3.0 à v1.5.0) le
 garde activé.
@@ -256,7 +273,7 @@ qu'une release plus récente existe. Pour l'installer :
 
 Le service, les fichiers EmulationStation, le lanceur et le thème viennent alors de la même release : ils vont
 toujours ensemble. L'ancien thème est sauvegardé dans `configs/ultrastar/backups/`, l'ancien service en
-`ultrastar.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés.
+`configs/ultrastar/backups/ultrastar.service.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés.
 
 L'AppImage d'UltraStar et USDB Syncer (s'il est activé) sont des programmes d'autres projets : le service installe leur dernière
 version au démarrage (la précédente est gardée), et jamais pendant qu'ils tournent. Le lanceur, les add-ons et les
