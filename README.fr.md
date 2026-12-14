@@ -74,6 +74,24 @@ batocera-services start ultrastar      # tout de suite
 
 Le journal du service est dans `/userdata/system/configs/ultrastar/service.log`.
 
+### Ou depuis le téléchargement de contenu de Batocera (pacman)
+
+Ce projet a son propre dépôt pacman : UltraStar s'installe alors comme n'importe quel paquet.
+
+1. Via le partage réseau, ouvrez **`system/pacman/pacman.conf`** et ajoutez à la fin :
+   ```ini
+   [ultrastar-batocera]
+   Server = https://zognic.github.io/ultrastar-batocera/pacman
+   ```
+2. Dans EmulationStation : **Menu principal → Mises à jour et téléchargements → Téléchargement de contenu →
+   Autre → ultrastar-deluxe → Installer**. Le paquet ne contient que le service : il l'active et le démarre, et le
+   service fait le reste (comptez quelques minutes, comme ci-dessus).
+3. Les nouvelles versions apparaissent dans le même menu (*Mettre à jour*). Supprimer le paquet arrête le service,
+   le désactive et le retire ; les chansons, les scores, les réglages et le système Karaoké sont conservés (voir
+   [Désinstaller](#désinstaller) pour les retirer aussi).
+
+Ce dépôt est publié sur les GitHub Pages de ce projet ; ce n'est pas le store officiel de Batocera.
+
 **Sans internet sur la Batocera** : prenez `ultrastar-standalone` dans la
 [dernière release](https://github.com/zognic/ultrastar-batocera/releases/latest). C'est le même service, avec
 toute la release intégrée. Renommez-le en `ultrastar` dans `system/services/`. Il ne se remplace pas lui-même lors
@@ -351,6 +369,10 @@ USDB Syncer n'existe sous Linux qu'en x86_64.
 - [`tools/build-release.sh`](tools/build-release.sh) `vX.Y.Z` : fabrique les fichiers de release dans `dist/`
   (`ultrastar-batocera.tar.gz`, `ultrastar-standalone`, et `ultrastar-neon-theme.tar.gz` pour les services v1.0.x).
   `SERVICE_VERSION` dans le service doit correspondre.
+- [`pacman/`](pacman) et [`tools/build-pacman.py`](tools/build-pacman.py) : le paquet `ultrastar-deluxe` (le service
+  + un fichier batoexec qui l'active / le désactive) et la base du dépôt, fabriqués dans `dist/pacman/` ;
+  [`tools/publish-pacman.sh`](tools/publish-pacman.sh) les publie sur la branche `gh-pages`. Après chaque release :
+  `python3 tools/build-pacman.py && tools/publish-pacman.sh`.
 - [`tools/NOTES-theme.md`](tools/NOTES-theme.md) : règles apprises en construisant le thème (16/9, types de textures,
   pièges qui font planter UltraStar).
 - `tools/make_bg.py`, `tools/make_tex.py` : génération des fonds et des premières textures (Python + Pillow).

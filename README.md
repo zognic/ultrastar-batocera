@@ -73,6 +73,24 @@ batocera-services enable ultrastar     # at every boot
 batocera-services start ultrastar      # right now
 ```
 
+### Or from Batocera's content downloader (pacman)
+
+This project has its own pacman repository, so UltraStar can be installed like any other package:
+
+1. Through the network share, open **`system/pacman/pacman.conf`** and add at the end:
+   ```ini
+   [ultrastar-batocera]
+   Server = https://zognic.github.io/ultrastar-batocera/pacman
+   ```
+2. In EmulationStation: **Main menu → Updates & downloads → Content downloader → Misc →
+   ultrastar-deluxe → Install**. The package contains the service only: it turns it on and starts it, and the
+   service does the rest (allow a few minutes, as above).
+3. New versions show up in the same menu (*Update*). Removing the package stops the service, turns it off and
+   removes it; songs, scores, settings and the Karaoké system are kept (see [Uninstall](#uninstall) to remove
+   them too).
+
+The repository is published on this project's GitHub Pages; it is not Batocera's official store.
+
 **No internet on the Batocera machine:** take `ultrastar-standalone` from the
 [latest release](https://github.com/zognic/ultrastar-batocera/releases/latest). It is the same service with the
 whole release built in. Rename it to `ultrastar` in `system/services/`. It does not replace itself on `upgrade`:
@@ -336,6 +354,10 @@ USDB Syncer only has an x86_64 Linux build.
 - [`tools/build-release.sh`](tools/build-release.sh) `vX.Y.Z`: builds the release files in `dist/`
   (`ultrastar-batocera.tar.gz`, `ultrastar-standalone`, and `ultrastar-neon-theme.tar.gz` for v1.0.x services).
   `SERVICE_VERSION` in the service must match.
+- [`pacman/`](pacman) and [`tools/build-pacman.py`](tools/build-pacman.py): the `ultrastar-deluxe` package
+  (the service + a batoexec file that turns it on / off) and its repository database, built in `dist/pacman/`;
+  [`tools/publish-pacman.sh`](tools/publish-pacman.sh) publishes them to the `gh-pages` branch. After each
+  release: `python3 tools/build-pacman.py && tools/publish-pacman.sh`.
 - [`tools/NOTES-theme.md`](tools/NOTES-theme.md): what was learned while building the theme (16:9, texture types,
   settings that crash UltraStar).
 - `tools/make_bg.py`, `tools/make_tex.py`: generate the backgrounds and the first textures (Python + Pillow).

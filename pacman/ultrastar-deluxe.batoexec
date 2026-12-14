@@ -1,0 +1,10 @@
+exec = /bin/sh
+.INSTALL_START
+chmod 755 /userdata/system/services/ultrastar
+batocera-services enable ultrastar
+batocera-services start ultrastar
+.INSTALL_END
+.UNINSTALL_START
+batocera-services stop ultrastar
+batocera-services disable ultrastar
+.UNINSTALL_END
