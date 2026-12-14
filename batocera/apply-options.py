@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# généré par le service ultrastar
-# Lit les options karaoke.usdx_* de batocera.conf (réglées dans EmulationStation),
-# les écrit dans config.ini, puis affiche les variables d'environnement à exporter.
+# installed by the ultrastar service
+# Reads the karaoke.usdx_* options from batocera.conf (set in EmulationStation),
+# writes them to config.ini, then prints the environment variables to export.
 import os, re, sys, glob, shutil, subprocess
 
 CFG = "/userdata/system/configs/ultrastar"
@@ -17,10 +17,10 @@ except OSError:
     lines = []
 sysre = re.compile(r'^karaoke\.(usdx_[a-z0-9_]+)=(.*)$')
 gamere = re.compile(r'^karaoke\["(.+)"\]\.(usdx_[a-z0-9_]+)=(.*)$')
-for l in lines:                      # options du système
+for l in lines:                      # system options
     m = sysre.match(l.strip())
     if m: opts[m.group(1)] = m.group(2).strip()
-for l in lines:                      # options propres au jeu : prioritaires
+for l in lines:                      # per-game options: take precedence
     m = gamere.match(l.strip())
     if m and m.group(1) == rom: opts[m.group(2)] = m.group(3).strip()
 
@@ -84,7 +84,7 @@ for k, v in opts.items():
         if re.fullmatch(r"\d+x\d+", res or ""):
             changes += [("Graphics", "Resolution", res), ("Graphics", "ResolutionFullscreen", res)]
 
-# --- écriture de config.ini (sauvegarde config.ini.bak avant toute modification)
+# --- write config.ini (backup to config.ini.bak before any change)
 if changes and os.path.exists(INI):
     with open(INI, encoding="utf-8", errors="replace") as f:
         ini = f.read().splitlines()
@@ -108,7 +108,7 @@ if changes and os.path.exists(INI):
         with open(INI, "w", encoding="utf-8") as f:
             f.write("\n".join(new) + "\n")
 
-# --- disposition de la manette
+# --- gamepad layout
 layout = opts.get("usdx_pad_layout", "xbox")
 theme_dir = os.path.join(CFG, "themes", "Neon")
 icons = {"south": "[button]{}.south.png", "east": "[button]{}.east.png"}
@@ -142,7 +142,7 @@ if layout == "nintendo":
     env = os.environ.get("SDL_GAMECONTROLLERCONFIG", "")
     lines = [swap(l) for l in env.splitlines() if l.strip()]
     known = {l.split(",", 1)[0] for l in lines}
-    # manettes en mode Xbox (pilote xpad) absentes de la configuration ES
+    # Xbox-mode gamepads (xpad driver) missing from the ES configuration
     for js in glob.glob("/sys/class/input/js*/device"):
         try:
             drv = os.path.basename(os.path.realpath(os.path.join(js, "device", "driver")))

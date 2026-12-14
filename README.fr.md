@@ -83,16 +83,18 @@ le partage réseau). UltraStar retrouve les nouvelles chansons à son prochain l
 ## Options dans EmulationStation
 
 Sur l'entrée « UltraStar Deluxe » : **Start → Options avancées du jeu**, ou les options du système Karaoké.
-Les choix sont écrits dans `config.ini` à chaque lancement. Le choix marqué **(défaut)** correspond au réglage
-d'origine d'UltraStar. Une option laissée sur **Auto** n'est pas modifiée : la valeur réglée dans le jeu est conservée.
+Les choix sont écrits dans `config.ini` à chaque lancement. Le choix marqué **(default)** correspond au réglage
+d'origine d'UltraStar : inutile de le choisir. Une option laissée sur **Auto** n'est pas modifiée : la valeur réglée dans le jeu est conservée.
+
+Les libellés des options sont en anglais (GAME, SINGING, DISPLAY, SOUND, CONTROLS).
 
 | Menu | Options |
 |---|---|
-| **Jeu** | langue, difficulté, tri des chansons, présentation de la liste (liste, roulette, échiquier), regroupement par dossiers, affichage des scores, action après le choix d'une chanson |
-| **Chant** | délai du micro, seuil du micro (bruit de fond), amplification, effet des paroles, lignes de notes, bonus de phrase, score pendant le chant, barre de temps |
-| **Affichage** | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Modern, Deluxe), vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans |
-| **Son** | musique de fond et son volume, volume de l'aperçu, normalisation (ReplayGain) |
-| **Contrôles** | disposition de la manette (Xbox / Nintendo), manette dans UltraStar, souris |
+| **Jeu** (GAME) | langue, difficulté, tri des chansons, présentation de la liste (liste, roulette, échiquier), regroupement par dossiers, affichage des scores, action après le choix d'une chanson |
+| **Chant** (SINGING) | délai du micro, seuil du micro (bruit de fond), amplification, effet des paroles, lignes de notes, bonus de phrase, score pendant le chant, barre de temps |
+| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Modern, Deluxe), vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans |
+| **Son** (SOUND) | musique de fond et son volume, volume de l'aperçu, normalisation (ReplayGain) |
+| **Contrôles** (CONTROLS) | disposition de la manette (Xbox / Nintendo), manette dans UltraStar, souris |
 
 ## Manette
 

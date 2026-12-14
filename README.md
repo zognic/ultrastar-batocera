@@ -82,17 +82,16 @@ share). UltraStar picks up new songs the next time it starts.
 ## Options in EmulationStation
 
 On the "UltraStar Deluxe" entry: **Start → Advanced game options**, or the Karaoké system options.
-The choices are written to `config.ini` at every launch. The choice marked **(défaut)** is UltraStar's own default.
+The choices are written to `config.ini` at every launch. The choice marked **(default)** is UltraStar's own default: there is no need to select it.
 An option left on **Auto** is not changed: the value set inside the game is kept.
-The option labels are in French; the main ones are listed here.
 
 | Menu | Options |
 |---|---|
-| **Jeu** (game) | language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song |
-| **Chant** (singing) | microphone delay, microphone threshold (background noise), boost, lyrics effect, note lines, line bonus, score while singing, time bar |
-| **Affichage** (display) | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Modern, Deluxe), videos, video preview, video size, visualization, screen fade |
-| **Son** (sound) | background music and its volume, preview volume, ReplayGain |
-| **Contrôles** (controls) | gamepad layout (Xbox / Nintendo), gamepad in UltraStar, mouse |
+| **Game** | language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song |
+| **Singing** | microphone delay, microphone threshold (background noise), boost, lyrics effect, note lines, line bonus, score while singing, time bar |
+| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Modern, Deluxe), videos, video preview, video size, visualization, screen fade |
+| **Sound** | background music and its volume, preview volume, ReplayGain |
+| **Controls** | gamepad layout (Xbox / Nintendo), gamepad in UltraStar, mouse |
 
 ## Gamepad
 
@@ -197,7 +196,7 @@ Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0 (official Linux 
   settings that crash UltraStar).
 - `tools/make_bg.py`, `tools/make_tex.py`: generate the backgrounds and the first textures (Python + Pillow).
 
-The service and its log messages are in English; the EmulationStation option labels are in French.
+The service, its log messages and the EmulationStation options are in English.
 
 ## Licences
 
