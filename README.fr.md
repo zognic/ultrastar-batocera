@@ -22,10 +22,11 @@ Médailles de niveau de l'écran des scores (de « Casserole » à « Ultrastar 
 
 ## Ce que fait le service
 
-À chaque démarrage de Batocera, le service :
+Le service est un petit installateur. À son premier démarrage, il télécharge la dernière release de ce dépôt
+(fichiers EmulationStation, lanceur, script des options, thème Neon) et l'installe. À chaque démarrage de Batocera, il :
 
-1. installe le système **Karaoké** dans EmulationStation (`es_systems_ultrastar.cfg`) et ses **options**
-   (`es_features_ultrastar.cfg`) ;
+1. vérifie que le système **Karaoké** est installé dans EmulationStation (`es_systems_ultrastar.cfg`) avec ses
+   **options** (`es_features_ultrastar.cfg`) ;
 2. crée le dossier des chansons **`/userdata/roms/karaoke`** s'il n'existe pas ;
 3. range toutes les données d'UltraStar (configuration, thèmes, scores, avatars) dans
    **`/userdata/system/configs/ultrastar`**, et fait de `~/.ultrastardx` un lien vers ce dossier ;
@@ -34,7 +35,7 @@ Médailles de niveau de l'écran des scores (de « Casserole » à « Ultrastar 
 5. installe l'entrée « UltraStar Deluxe » du système Karaoké, avec les touches de la manette (pad2key)
    et **sans décoration** (bezel désactivé) ;
 6. en arrière-plan : télécharge la **dernière AppImage** d'UltraStar si elle est plus récente,
-   copie les polices de secours depuis l'AppImage, et installe le **thème Neon** s'il est absent.
+   copie les polices de secours depuis l'AppImage, et vérifie s'il existe une **nouvelle release** de ce dépôt.
 
 Le service ne supprime et n'écrase jamais rien d'autre que les fichiers qu'il génère lui-même.
 Avant de modifier `config.ini`, il en garde une copie (`config.ini.avant-service`, puis `config.ini.bak`).
@@ -58,7 +59,8 @@ des jeux d'EmulationStation (ou redémarrez). Le journal est dans
 
 **Sans internet sur la Batocera** : prenez `ultrastar-standalone` dans la
 [dernière release](https://github.com/zognic/ultrastar-batocera/releases/latest). C'est le même service, avec
-le thème intégré. Renommez-le en `ultrastar` dans `system/services/`. L'AppImage, elle, doit alors être déposée à
+toute la release intégrée. Renommez-le en `ultrastar` dans `system/services/`. Il ne se remplace pas lui-même lors
+d'un `upgrade` : téléchargez le nouveau `ultrastar-standalone` pour le mettre à jour. L'AppImage, elle, doit alors être déposée à
 la main dans `/userdata/system/configs/ultrastar/` (puis lien `UltraStarDeluxe.AppImage` vers ce fichier).
 
 Quittez UltraStar avant de lancer le service : il ne touche ni au thème ni à `config.ini` pendant que le jeu tourne.
@@ -127,17 +129,31 @@ Couleur conseillée pour le joueur 1 : **Violet** (écran « Mode chanter »), p
 Ce que le thème ne peut pas changer (c'est dans le code d'UltraStar) : couleurs des équipes, reflets du carrousel
 des joueurs, indicateur de début de ligne des paroles (cyan en solo), descriptions des modes Fête (en anglais).
 
-`/userdata/system/services/ultrastar theme` installe la dernière version du thème (l'ancien est sauvegardé dans
-`configs/ultrastar/backups/`).
+## Mises à jour
+
+Une nouvelle release n'est **jamais installée en douce**. Au démarrage, le service écrit seulement dans son journal
+qu'une release plus récente existe. Pour l'installer :
+
+```bash
+/userdata/system/services/ultrastar upgrade
+```
+
+Le service, les fichiers EmulationStation, le lanceur et le thème viennent alors de la même release : ils vont
+toujours ensemble. L'ancien thème est sauvegardé dans `configs/ultrastar/backups/`, l'ancien service en
+`ultrastar.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés.
+
+Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `karaoke.autoupdate=1` dans
+`/userdata/system/batocera.conf`. Seules les releases publiées sont utilisées, jamais la branche `main`.
 
 ## Commandes du service
 
 | Commande | Effet |
 |---|---|
 | `batocera-services start ultrastar` | installation / vérification (comme au démarrage) |
-| `/userdata/system/services/ultrastar update` | cherche une nouvelle AppImage tout de suite |
-| `/userdata/system/services/ultrastar theme` | installe la dernière version du thème Neon |
-| `/userdata/system/services/ultrastar selfupdate` | met à jour le service depuis ce dépôt |
+| `/userdata/system/services/ultrastar status` | versions installées et disponibles |
+| `/userdata/system/services/ultrastar upgrade` | installe la dernière release |
+| `/userdata/system/services/ultrastar update` | cherche une nouvelle AppImage d'UltraStar tout de suite |
+| `/userdata/system/services/ultrastar theme` | réinstalle le thème Neon (l'actuel est sauvegardé) |
 
 ## Fichiers installés
 
@@ -169,9 +185,14 @@ Testé sur Batocera 45 (x86_64) avec UltraStar Deluxe v2026.12.0 (AppImage Linux
 
 ## Développement
 
+- [`service/ultrastar`](service/ultrastar) : le service installateur.
+- [`batocera/`](batocera) : fichiers installés pour Batocera — `es_systems_ultrastar.cfg`, `es_features_ultrastar.cfg`
+  (options), `launch.sh` et `apply-options.py` (options → `config.ini`, disposition de la manette), l'entrée
+  `UltraStar Deluxe.sh`, son fichier pad2key `.keys` et `gamelist.xml`.
 - [`theme/`](theme) : le thème tel qu'il est installé (`themes/Neon.ini`, `themes/Neon/`, `fonts/`, `media/`).
-- [`tools/build-release.sh`](tools/build-release.sh) : fabrique `ultrastar-neon-theme.tar.gz` et
-  `ultrastar-standalone` dans `dist/`, à joindre à une release.
+- [`tools/build-release.sh`](tools/build-release.sh) `vX.Y.Z` : fabrique les fichiers de release dans `dist/`
+  (`ultrastar-batocera.tar.gz`, `ultrastar-standalone`, et `ultrastar-neon-theme.tar.gz` pour les services v1.0.x).
+  `SERVICE_VERSION` dans le service doit correspondre.
 - [`tools/NOTES-theme.md`](tools/NOTES-theme.md) : règles apprises en construisant le thème (16/9, types de textures,
   pièges qui font planter UltraStar).
 - `tools/make_bg.py`, `tools/make_tex.py` : génération des fonds et des premières textures (Python + Pillow).

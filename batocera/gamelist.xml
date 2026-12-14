@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<gameList>
+	<game>
+		<path>./UltraStar Deluxe.sh</path>
+		<name>UltraStar Deluxe</name>
+		<desc>Karaoké : chantez sur vos chansons préférées, seul ou à plusieurs.</desc>
+		<image>/userdata/system/configs/ultrastar/media/ultrastardx-screenshot.png</image>
+		<marquee>/userdata/system/configs/ultrastar/media/ultrastardx-marquee.png</marquee>
+	</game>
+</gameList>

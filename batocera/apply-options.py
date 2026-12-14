@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+# généré par le service ultrastar
+# Lit les options karaoke.usdx_* de batocera.conf (réglées dans EmulationStation),
+# les écrit dans config.ini, puis affiche les variables d'environnement à exporter.
+import os, re, sys, glob, shutil, subprocess
+
+CFG = "/userdata/system/configs/ultrastar"
+INI = os.path.join(CFG, "config.ini")
+CONF = "/userdata/system/batocera.conf"
+rom = sys.argv[1] if len(sys.argv) > 1 else ""
+
+opts = {}
+try:
+    with open(CONF, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+except OSError:
+    lines = []
+sysre = re.compile(r'^karaoke\.(usdx_[a-z0-9_]+)=(.*)$')
+gamere = re.compile(r'^karaoke\["(.+)"\]\.(usdx_[a-z0-9_]+)=(.*)$')
+for l in lines:                      # options du système
+    m = sysre.match(l.strip())
+    if m: opts[m.group(1)] = m.group(2).strip()
+for l in lines:                      # options propres au jeu : prioritaires
+    m = gamere.match(l.strip())
+    if m and m.group(1) == rom: opts[m.group(2)] = m.group(3).strip()
+
+ALLOWED_AUTO = {"", "auto", "default"}
+simple = {
+    "usdx_language": ("Game", "Language"),
+    "usdx_difficulty": ("Game", "Difficulty"),
+    "usdx_sorting": ("Game", "Sorting"),
+    "usdx_songmenu": ("Game", "SongMenu"),
+    "usdx_tabs": ("Game", "Tabs"),
+    "usdx_micdelay": ("Game", "MicDelay"),
+    "usdx_threshold": ("Record", "Threshold"),
+    "usdx_micboost": ("Record", "MicBoost"),
+    "usdx_lyrics_effect": ("Lyrics", "LyricsEffect"),
+    "usdx_notelines": ("Lyrics", "NoteLines"),
+    "usdx_linebonus": ("Advanced", "LineBonus"),
+    "usdx_singscores": ("Advanced", "SingScores"),
+    "usdx_timebar": ("Advanced", "SingTimebarMode"),
+    "usdx_screenfade": ("Advanced", "ScreenFade"),
+    "usdx_fullscreen": ("Graphics", "FullScreen"),
+    "usdx_maxfps": ("Graphics", "MaxFramerate"),
+    "usdx_videos": ("Graphics", "VideoEnabled"),
+    "usdx_videopreview": ("Graphics", "VideoPreview"),
+    "usdx_visualization": ("Graphics", "Visualization"),
+    "usdx_bgmusic": ("Sound", "BackgroundMusic"),
+    "usdx_bgmusic_volume": ("Sound", "BackgroundMusicVolume"),
+    "usdx_preview_volume": ("Sound", "PreviewVolume"),
+    "usdx_replaygain": ("Sound", "ReplayGain"),
+    "usdx_joypad": ("Controller", "Joypad"),
+    "usdx_mouse": ("Controller", "Mouse"),
+}
+mapped = {
+    "usdx_showscores": {"On": "On", "WhenExists": "When exists", "Off": "Off"},
+    "usdx_onsongclick": {"Sing": "Sing", "SelectPlayers": "Select Players", "OpenMenu": "Open Menu"},
+    "usdx_moviesize": {"full_bg": "Full [BG+Vid]", "full_vid": "Full [Vid]", "half": "Half"},
+}
+mapped_keys = {"usdx_showscores": ("Game", "ShowScores"), "usdx_onsongclick": ("Advanced", "OnSongClick"),
+               "usdx_moviesize": ("Graphics", "MovieSize")}
+themes = {"neon": ("Neon", "Nuit"), "modern": ("Modern", "Blue"), "deluxe": ("Deluxe", "Blue")}
+
+changes = []
+for k, v in opts.items():
+    if v in ALLOWED_AUTO and k != "usdx_resolution":
+        continue
+    if k in simple:
+        changes.append((*simple[k], v))
+    elif k in mapped and v in mapped[k]:
+        changes.append((*mapped_keys[k], mapped[k][v]))
+    elif k == "usdx_theme" and v in themes:
+        if v == "neon" and not os.path.exists(os.path.join(CFG, "themes", "Neon.ini")):
+            continue
+        changes += [("Themes", "Theme", themes[v][0]), ("Themes", "Skin", themes[v][1])]
+    elif k == "usdx_resolution" and v:
+        res = v
+        if v in ALLOWED_AUTO:
+            try:
+                res = subprocess.run(["batocera-resolution", "currentResolution"], capture_output=True,
+                                     text=True, timeout=5).stdout.strip()
+            except Exception:
+                res = ""
+        if re.fullmatch(r"\d+x\d+", res or ""):
+            changes += [("Graphics", "Resolution", res), ("Graphics", "ResolutionFullscreen", res)]
+
+# --- écriture de config.ini (sauvegarde config.ini.bak avant toute modification)
+if changes and os.path.exists(INI):
+    with open(INI, encoding="utf-8", errors="replace") as f:
+        ini = f.read().splitlines()
+    new = list(ini)
+    for sec, key, val in changes:
+        start = next((i for i, l in enumerate(new) if l.strip() == f"[{sec}]"), None)
+        if start is None:
+            new += ["", f"[{sec}]", f"{key}={val}"]
+            continue
+        end = next((i for i in range(start + 1, len(new)) if new[i].startswith("[")), len(new))
+        idx = next((i for i in range(start + 1, end) if new[i].split("=", 1)[0] == key), None)
+        if idx is not None:
+            new[idx] = f"{key}={val}"
+        else:
+            ins = end
+            while ins > start + 1 and new[ins - 1].strip() == "":
+                ins -= 1
+            new.insert(ins, f"{key}={val}")
+    if new != ini:
+        shutil.copy2(INI, INI + ".bak")
+        with open(INI, "w", encoding="utf-8") as f:
+            f.write("\n".join(new) + "\n")
+
+# --- disposition de la manette
+layout = opts.get("usdx_pad_layout", "xbox")
+theme_dir = os.path.join(CFG, "themes", "Neon")
+icons = {"south": "[button]{}.south.png", "east": "[button]{}.east.png"}
+def set_icons(confirm, back):
+    for name, side in (("enter", confirm), ("esc", back)):
+        src = os.path.join(theme_dir, icons[side].format("dot"))
+        dst = os.path.join(theme_dir, f"[button]{name}.png")
+        if os.path.exists(src):
+            with open(src, "rb") as a:
+                data = a.read()
+            try:
+                with open(dst, "rb") as b:
+                    if b.read() == data:
+                        continue
+            except OSError:
+                pass
+            with open(dst, "wb") as b:
+                b.write(data)
+
+def swap(line):
+    parts = line.split(",")
+    sw = {"a": "b", "b": "a", "x": "y", "y": "x"}
+    out = []
+    for p in parts:
+        k, sep, v = p.partition(":")
+        out.append(sw.get(k, k) + sep + v if sep else p)
+    return ",".join(out)
+
+if layout == "nintendo":
+    set_icons("east", "south")
+    env = os.environ.get("SDL_GAMECONTROLLERCONFIG", "")
+    lines = [swap(l) for l in env.splitlines() if l.strip()]
+    known = {l.split(",", 1)[0] for l in lines}
+    # manettes en mode Xbox (pilote xpad) absentes de la configuration ES
+    for js in glob.glob("/sys/class/input/js*/device"):
+        try:
+            drv = os.path.basename(os.path.realpath(os.path.join(js, "device", "driver")))
+            ids = {n: open(os.path.join(js, "id", n)).read().strip() for n in ("bustype", "vendor", "product", "version")}
+        except OSError:
+            continue
+        if drv != "xpad":
+            continue
+        le = lambda h: h[2:4] + h[0:2]
+        guid = le(ids["bustype"]) + "0000" + le(ids["vendor"]) + "0000" + le(ids["product"]) + "0000" + le(ids["version"]) + "0000"
+        if guid in known:
+            continue
+        known.add(guid)
+        lines.append(guid + ",Xbox (Nintendo),a:b1,b:b0,x:b3,y:b2,back:b6,guide:b8,start:b7,leftstick:b9,"
+                     "rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,"
+                     "dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux,")
+    val = "\n".join(lines).replace("'", "")
+    print(f"export SDL_GAMECONTROLLERCONFIG='{val}'")
+else:
+    set_icons("south", "east")

@@ -1,0 +1,14 @@
+{
+    "actions_player1": [
+        { "trigger": "start",    "type": "key", "target": "KEY_SEMICOLON", "description": "Menu (M sur AZERTY)" },
+        { "trigger": "select",   "type": "key", "target": "KEY_P",         "description": "Playlist / Pause (P)" },
+        { "trigger": "pageup",   "type": "key", "target": "KEY_PAGEUP",    "description": "Lettre précédente" },
+        { "trigger": "pagedown", "type": "key", "target": "KEY_PAGEDOWN",  "description": "Lettre suivante" }
+    ],
+    "actions_player2": [
+        { "trigger": "start",    "type": "key", "target": "KEY_SEMICOLON" },
+        { "trigger": "select",   "type": "key", "target": "KEY_P" },
+        { "trigger": "pageup",   "type": "key", "target": "KEY_PAGEUP" },
+        { "trigger": "pagedown", "type": "key", "target": "KEY_PAGEDOWN" }
+    ]
+}
