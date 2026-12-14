@@ -1,5 +1,5 @@
 #!/bin/bash
-# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.4.0
+# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.5.0
 # Repository: https://github.com/zognic/ultrastar-batocera
 #
 #   batocera-services enable ultrastar   -> run at every boot
@@ -8,6 +8,7 @@
 #   /userdata/system/services/ultrastar upgrade  -> install the latest release (service, files, theme)
 #   /userdata/system/services/ultrastar update   -> look for a new UltraStar AppImage and USDB Syncer
 #   /userdata/system/services/ultrastar syncer   -> install / update USDB Syncer now
+#   /userdata/system/services/ultrastar example  -> install the example song (public domain)
 #   /userdata/system/services/ultrastar theme    -> reinstall the Neon theme from the latest release
 #
 # Copying this single file to a Batocera machine is enough: on first start it downloads the latest
@@ -25,10 +26,11 @@
 #   4. sets up the system in batocera.conf (sh emulator, never any decoration);
 #   5. in the background: AppImage, fallback fonts, repository release, USDB Syncer.
 # USDB Syncer is not installed when karaoke.syncer=0 is set in batocera.conf.
+# On a first install with no songs yet, one example song is downloaded (public domain, see below).
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.4.0
+SERVICE_VERSION=v1.5.0
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -45,6 +47,15 @@ SYNCER_DIR=/userdata/system/usdb_syncer
 SYNCER_ADDONS=$SYNCER_DIR/data/usdb_syncer/addons
 SYNCER_LAUNCHER="$ROMS/USDB Syncer.sh"
 SYNCER_REPO=bohning/usdb_syncer
+# Example song, public domain (CC0), from the official UltraStar Deluxe song repository,
+# pinned to a commit and checked file by file (name:sha256)
+EXAMPLE_SONG="Systemabsturz - Verdächtig"
+EXAMPLE_URL="https://raw.githubusercontent.com/UltraStar-Deluxe/songs/c9246c799050acec96a03183df4b85493d283d51/Creative%20Commons/Systemabsturz%20-%20Verd%C3%A4chtig"
+EXAMPLE_FILES="song.txt:b0e43c44af3c481abe7a41b75e7b7cd9918389636129244e22b93506ec9d87ca
+audio.ogg:7c53e784824ae6cda28d39110da4900c0ad35beb6727b24859b7b7f2b9ed9ad1
+cover.png:ad20dfac32fd89b4665301c0d0502457011e9a6b35e8410b7f8e5e1a7af5726f
+background.jpg:c166aed854dce800911ba54b455a339c8761a85f9ff2cd39c15714ac17fe7419
+license.txt:96fe18b723691db1898ebaaaacf82a6b1690f45565f1e49e57a56fb5ee98bfb6"
 LOG=$CFG/service.log
 SELF=$(readlink -f "$0")
 
@@ -237,6 +248,32 @@ if new != lines:
         f.write("\n".join(new) + "\n")
     print("changed")
 EOF
+}
+
+# ---------------------------------------------------------------- example song
+# Installed once, on a first install whose song folder is still empty, so that a new machine has
+# something to sing. Never installed again afterwards (deleting it is respected), unless asked
+# with the "example" command. Existing songs are never touched.
+has_songs() { find "$ROMS" -mindepth 2 -maxdepth 4 -iname "*.txt" -print -quit 2>/dev/null | grep -q .; }
+
+install_example_song() {    # install_example_song <force>
+    local dst="$ROMS/$EXAMPLE_SONG" done="$CFG/example-song.done" tmp entry f sum
+    [ -e "$dst" ] && return 0
+    if [ "$1" != 1 ]; then
+        [ -e "$done" ] && return 0
+        if has_songs; then touch "$done"; return 0; fi
+    fi
+    mkdir -p "$ROMS"
+    tmp=$(mktemp -d "$ROMS/.example-XXXXXX")
+    while read -r entry; do
+        f=${entry%%:*}; sum=${entry#*:}
+        if ! curl -fsSL --retry 3 --max-time 300 -o "$tmp/$f" "$EXAMPLE_URL/$f" \
+            || [ "$(sha256sum < "$tmp/$f" | cut -d' ' -f1)" != "$sum" ]; then
+            log "ERROR: example song: $f could not be downloaded or checked"; rm -rf "$tmp"; return 1
+        fi
+    done <<< "$EXAMPLE_FILES"
+    chmod 755 "$tmp"; chmod 644 "$tmp"/*
+    mv "$tmp" "$dst" && touch "$done" && log "example song installed: $dst (public domain, CC0)"
 }
 
 # ---------------------------------------------------------------- USDB Syncer
@@ -541,7 +578,8 @@ case "$1" in
         link_data_dir
         [ -n "$(seed_config 0)" ] && log "config.ini: base settings added"
         set_defaults
-        ( update_appimage; ensure_fonts; check_release; syncer_enabled && migrate_syncer_data; update_syncer ) </dev/null >/dev/null 2>&1 &
+        ( update_appimage; ensure_fonts; check_release; install_example_song 0
+          syncer_enabled && migrate_syncer_data; update_syncer ) </dev/null >/dev/null 2>&1 &
         ;;
     upgrade|selfupdate)
         do_install 1; update_syncer; status
@@ -563,13 +601,16 @@ case "$1" in
             update_syncer; tail -4 "$LOG"; echo "USDB Syncer: $(syncer_status)"
         fi
         ;;
+    example)
+        install_example_song 1 && echo "example song: $ROMS/$EXAMPLE_SONG"; tail -1 "$LOG"
+        ;;
     status)
         status
         ;;
     stop)
         ;;
     *)
-        echo "usage: $0 start|stop|status|upgrade|update|syncer|theme"
+        echo "usage: $0 start|stop|status|upgrade|update|syncer|example|theme"
         ;;
 esac
 exit 0

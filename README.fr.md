@@ -83,6 +83,22 @@ Quittez UltraStar avant de lancer le service : il ne touche ni au thème ni à `
 Chaque chanson est un dossier dans `/userdata/roms/karaoke`, avec son fichier `.txt`, l'audio, et si possible
 la vidéo et la pochette. UltraStar retrouve les nouvelles chansons à son prochain lancement (ou R3 dans la liste).
 
+### Chanson d'exemple
+
+Pour qu'une nouvelle machine ait tout de suite quelque chose à chanter, le service installe **une chanson
+d'exemple** lors d'une première installation dont le dossier des chansons est encore vide :
+**Systemabsturz – Verdächtig** (allemand, 2019), tirée du
+[dépôt officiel de chansons d'UltraStar Deluxe](https://github.com/UltraStar-Deluxe/songs/tree/master/Creative%20Commons/Systemabsturz%20-%20Verd%C3%A4chtig).
+
+Elle est là **uniquement à titre d'exemple**, et elle est libre : ses paroles, son audio et son image de fond sont
+dans le **domaine public (Creative Commons Zero, [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr))**.
+On peut donc l'utiliser, la copier et la partager sans aucune condition (détails dans le `license.txt` de la
+chanson ; la pochette n'y est pas mentionnée). Les fichiers sont téléchargés depuis une version figée de ce dépôt et
+vérifiés un par un (SHA-256) ; ce dépôt-ci ne les redistribue pas.
+
+Supprimez son dossier si vous n'en voulez pas : elle n'est pas réinstallée. Un dossier qui contient déjà des
+chansons ne la reçoit jamais. Pour l'installer à la main : `/userdata/system/services/ultrastar example`.
+
 ### Avec USDB Syncer, sur la Batocera
 
 [USDB Syncer](https://github.com/bohning/usdb_syncer) télécharge des chansons depuis
@@ -216,6 +232,7 @@ Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `ka
 | `/userdata/system/services/ultrastar status` | versions installées et disponibles |
 | `/userdata/system/services/ultrastar upgrade` | installe la dernière release |
 | `/userdata/system/services/ultrastar update` | cherche une nouvelle AppImage d'UltraStar et un nouvel USDB Syncer tout de suite |
+| `/userdata/system/services/ultrastar example` | installe la chanson d'exemple (domaine public) |
 | `/userdata/system/services/ultrastar syncer` | installe / répare USDB Syncer tout de suite (programme, deno, entrée, add-ons) |
 | `/userdata/system/services/ultrastar theme` | réinstalle le thème Neon (l'actuel est sauvegardé) |
 

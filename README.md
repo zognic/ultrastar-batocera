@@ -81,6 +81,21 @@ Quit UltraStar before running the service: it does not touch the theme or `confi
 Each song is a folder in `/userdata/roms/karaoke`, with its `.txt` file, the audio and, ideally, the video and
 cover. UltraStar picks up new songs the next time it starts (or press R3 in the song list).
 
+### Example song
+
+So that a new machine has something to sing right away, the service installs **one example song** on a first
+install whose song folder is still empty: **Systemabsturz – Verdächtig** (German, 2019), taken from the official
+[UltraStar Deluxe song repository](https://github.com/UltraStar-Deluxe/songs/tree/master/Creative%20Commons/Systemabsturz%20-%20Verd%C3%A4chtig).
+
+It is there **as an example only**, and it is free: its lyrics, audio and background image are in the
+**public domain (Creative Commons Zero, [CC0](https://creativecommons.org/publicdomain/zero/1.0/))**, so it can be
+used, copied and shared without any condition (details in the song's `license.txt`; the cover is not mentioned
+there). The files are downloaded from a fixed version of that repository and checked one by one (SHA-256); this
+repository does not redistribute them.
+
+Delete the folder if you do not want it: it is not installed again. A folder that already has songs never gets
+it. To install it by hand: `/userdata/system/services/ultrastar example`.
+
 ### With USDB Syncer, on the Batocera machine
 
 [USDB Syncer](https://github.com/bohning/usdb_syncer) downloads songs from [usdb.animux.de](https://usdb.animux.de)
@@ -206,6 +221,7 @@ To install new releases automatically at boot instead, add `karaoke.autoupdate=1
 | `/userdata/system/services/ultrastar status` | installed and available versions |
 | `/userdata/system/services/ultrastar upgrade` | install the latest release |
 | `/userdata/system/services/ultrastar update` | look for a new UltraStar AppImage and USDB Syncer now |
+| `/userdata/system/services/ultrastar example` | install the example song (public domain) |
 | `/userdata/system/services/ultrastar syncer` | install / repair USDB Syncer now (program, deno, entry, add-ons) |
 | `/userdata/system/services/ultrastar theme` | reinstall the Neon theme (the current one is backed up) |
 
