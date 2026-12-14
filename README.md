@@ -174,6 +174,45 @@ Set it for the whole system, or per game with *Start → Advanced game options*.
   Batocera's own hotkeys (Hotkey + Start to quit, etc.) still work. The service updates this file with new
   releases only if you have not edited it; an edited file is kept.
 
+## Hardware
+
+### Microphones
+
+**Recommended: SingStar microphones with their USB adapter.** The wired SingStar mics (PS2 / PS3) come with a
+small USB adapter that takes **two microphones**. They are cheap second-hand, made for singing games, and need no
+driver: Batocera sees the adapter as one USB sound card with one channel per microphone. The
+[Open Music Games FAQ](https://open-music-games.org/faq/) confirms that USB SingStar mics work with UltraStar
+Deluxe (and Vocaluxe, Performous, Tune Perfect, Melody Mania; not with UltraStar Play for now).
+
+Setting them up in UltraStar, once: **Options → Record** (microphone settings), choose the SingStar adapter, then give its
+first channel to player 1 and its second channel to player 2. UltraStar remembers it in `config.ini`.
+
+Other choices mentioned by the same FAQ:
+
+| Players | Microphones |
+|---|---|
+| 2 | wireless SingStar mics, or the wired mics of *Let's Sing* |
+| 3 and more | one wireless USB mic per player, through a USB hub (for instance Lioncast USB mics at home, Phenyx Pro PTU-5000A for bigger events) |
+| any | "Any USB mic for karaoke on PC should work" — it is more a matter of budget and kind of event |
+
+A single USB microphone (for example the *Logitech USB Microphone* sold with Rock Band / Guitar Hero) works too,
+for one player: it is what this project was tested with.
+
+### Tips
+
+- **Plug the microphones directly into the machine**, without a long extension or an unpowered hub. A USB mic that
+  loses contact disappears for a moment and comes back under a new name ("… (2)"), and UltraStar may no longer
+  give it to the right player. If that happens, check the cable and the port, then the microphone settings.
+- **Avoid Bluetooth** for the microphones and for the sound: the delay makes the scores wrong. Put the TV in
+  **Game** mode, and fine-tune *SINGING → MIC DELAY* in the EmulationStation options if notes still seem late.
+- In a noisy room, raise *SINGING → MIC THRESHOLD* so that background noise does not count as singing.
+- Built-in microphones (laptop, webcam, TV remote) also pick up the music: use a microphone you hold.
+
+### Gamepad, keyboard, mouse
+
+UltraStar is played with any gamepad Batocera knows (Xbox and Nintendo layouts, see [Gamepad](#gamepad)).
+A **keyboard and mouse** are useful for USDB Syncer (logging in, searching songs) and to type player names.
+
 ## The Neon theme
 
 Based on *Modern* (UltraStar's default theme), skin **Nuit**:
