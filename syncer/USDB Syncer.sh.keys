@@ -1,0 +1,16 @@
+{
+    "actions_player1": [
+        { "trigger": "joystick1",  "type": "mouse",                             "description": "Move the mouse" },
+        { "trigger": "a",          "type": "key", "target": "BTN_LEFT",         "description": "Click" },
+        { "trigger": "b",          "type": "key", "target": "BTN_RIGHT",        "description": "Right click (song menu)" },
+        { "trigger": "up",         "type": "key", "target": "KEY_UP",           "description": "Up" },
+        { "trigger": "down",       "type": "key", "target": "KEY_DOWN",         "description": "Down" },
+        { "trigger": "left",       "type": "key", "target": "KEY_LEFT",         "description": "Left" },
+        { "trigger": "right",      "type": "key", "target": "KEY_RIGHT",        "description": "Right" },
+        { "trigger": "pageup",     "type": "key", "target": "KEY_PAGEUP",       "description": "Page up" },
+        { "trigger": "pagedown",   "type": "key", "target": "KEY_PAGEDOWN",     "description": "Page down" },
+        { "trigger": "start",      "type": "key", "target": "KEY_ENTER",        "description": "Enter" },
+        { "trigger": "select",     "type": "key", "target": "KEY_ESC",          "description": "Escape / close a dialog" },
+        { "trigger": "x",          "type": "key", "target": "KEY_TAB",          "description": "Next field" }
+    ]
+}

@@ -1,10 +1,11 @@
 <p align="center"><img src="screenshots/logo.png" alt="UltraStar Karaoké" width="560"></p>
 
-# UltraStar Deluxe for Batocera — "Karaoké" system and Neon theme
+# UltraStar Deluxe for Batocera — "Karaoké" system, song downloader and Neon theme
 
 A Batocera service that installs [UltraStar Deluxe](https://github.com/UltraStar-Deluxe/USDX) as a real
 **Karaoké** system in EmulationStation, with its settings available from the game options menu, gamepad support,
-and **Neon**, a modern theme designed for 16:9 screens.
+**Neon**, a modern theme designed for 16:9 screens, and [USDB Syncer](https://github.com/bohning/usdb_syncer)
+to download new songs right from the TV.
 
 *[Version française](README.fr.md)*
 
@@ -37,7 +38,9 @@ The service is a small installer. On its first start it downloads the latest rel
 5. installs the "UltraStar Deluxe" entry of the Karaoké system, with gamepad keys (pad2key)
    and **no decoration** (bezel disabled);
 6. in the background: downloads the **latest UltraStar AppImage** when a newer one is out,
-   copies the fallback fonts from the AppImage, and checks for a **new release** of this repository.
+   copies the fallback fonts from the AppImage, and checks for a **new release** of this repository;
+7. in the background: installs or updates **USDB Syncer** and its "USDB Syncer — Add songs" entry
+   (see [Adding songs](#adding-songs)).
 
 The service never deletes or overwrites anything except the files it generates itself.
 Before changing `config.ini`, it keeps a copy (`config.ini.before-service`, then `config.ini.bak`).
@@ -55,14 +58,15 @@ batocera-services enable ultrastar     # at boot
 batocera-services start ultrastar      # right now
 ```
 
-The AppImage (~60 MB) and the theme download in the background: allow about a minute, then reload the
-EmulationStation game list (or reboot). The log is in `/userdata/system/configs/ultrastar/service.log`.
+The AppImage (~60 MB), the theme and USDB Syncer (~270 MB with deno) download in the background: allow a few
+minutes, then reload the EmulationStation game list (or reboot). The log is in `/userdata/system/configs/ultrastar/service.log`.
 
 **No internet on the Batocera machine:** take `ultrastar-standalone` from the
 [latest release](https://github.com/zognic/ultrastar-batocera/releases/latest). It is the same service with the
 whole release built in. Rename it to `ultrastar` in `system/services/`. It does not replace itself on `upgrade`:
 download the new `ultrastar-standalone` to update it. The AppImage must then be copied by hand into
-`/userdata/system/configs/ultrastar/` (and linked as `UltraStarDeluxe.AppImage`).
+`/userdata/system/configs/ultrastar/` (and linked as `UltraStarDeluxe.AppImage`). USDB Syncer needs internet
+anyway: it is installed the first time the machine is online.
 
 Quit UltraStar before running the service: it does not touch the theme or `config.ini` while the game is running.
 
@@ -75,9 +79,40 @@ Quit UltraStar before running the service: it does not touch the theme or `confi
 ## Adding songs
 
 Each song is a folder in `/userdata/roms/karaoke`, with its `.txt` file, the audio and, ideally, the video and
-cover. [USDB Syncer](https://github.com/bohning/usdb_syncer) downloads songs from
-[usdb.animux.de](https://usdb.animux.de): set its song folder to `roms/karaoke` (directly or through the network
-share). UltraStar picks up new songs the next time it starts.
+cover. UltraStar picks up new songs the next time it starts (or press R3 in the song list).
+
+### With USDB Syncer, on the Batocera machine
+
+[USDB Syncer](https://github.com/bohning/usdb_syncer) downloads songs from [usdb.animux.de](https://usdb.animux.de)
+(free account needed): lyrics from USDB, audio and video from YouTube. The service installs it as
+**"USDB Syncer — Add songs"** in the Karaoké system, already set to download into `roms/karaoke`.
+
+- **Controls:** a mouse and keyboard are easiest (a keyboard is needed to log in and search). With a gamepad,
+  the left stick moves the mouse, **A** clicks, **B** right-clicks, Start = Enter, Select = Escape, X = Tab.
+- **Log in:** *USDB → USDB Login*. Batocera has no system keyring, so the password is **kept in memory only**,
+  never written to disk: type it again after each restart of USDB Syncer.
+- **Your songs are protected:** "auto update" and "trash remotely deleted songs" are always off, whatever the
+  settings say. USDB Syncer only downloads what you select.
+- **Download in small batches** (20–30 songs): after about a hundred downloads in a row, YouTube answers
+  *"Sign in to confirm you're not a bot"* and the audio is missing. Wait a few hours, then select those songs
+  again and press *Download*.
+- **YouTube cookies (optional):** when YouTube blocks downloads, USDB Syncer can retry with the cookies of a
+  YouTube account. Export the cookies of youtube.com in Netscape format (for instance with the
+  *Get cookies.txt LOCALLY* browser extension, from a private window that you then close) and save them as
+  `/userdata/system/usdb_syncer/youtube-cookies.txt`. They are only used to retry a blocked download. Use a
+  secondary account: YouTube may restrict accounts that download a lot. Delete the file to stop.
+- **Not wanted on this machine?** Add `karaoke.syncer=0` to `/userdata/system/batocera.conf` before the first
+  start. Nothing already installed is removed.
+
+How it works on Batocera: four small add-ons (in `~/.local/share/usdb_syncer/addons/`, from [`syncer/addons`](syncer/addons))
+provide the in-memory keyring, the full-screen window, the song protection and the YouTube cookies. The Linux
+build of USDB Syncer does not include **deno**, the JavaScript runtime yt-dlp needs for YouTube, so the service
+installs the version USDB Syncer is built with in `/userdata/system/usdb_syncer/bin/`.
+
+### From another computer
+
+USDB Syncer also runs on Windows, macOS and Linux: set its song folder to `roms/karaoke` on the Batocera network
+share (`\\BATOCERA\share\roms\karaoke`).
 
 ## Options in EmulationStation
 
@@ -151,6 +186,10 @@ This installs the service, the EmulationStation files, the launcher and the them
 always match. The previous theme is backed up in `configs/ultrastar/backups/`, the previous service as
 `ultrastar.bak`. Your `config.ini`, `UltraStar Deluxe.sh.keys` and `gamelist.xml` are kept.
 
+The UltraStar AppImage and USDB Syncer are programs from other projects: the service installs their latest
+version at boot (the previous one is kept), and never while they are running. The USDB Syncer launcher, add-ons
+and keys are replaced by new releases only if you have not edited them; an edited file is kept (the log says so).
+
 To install new releases automatically at boot instead, add `karaoke.autoupdate=1` to
 `/userdata/system/batocera.conf`. Only published releases are used, never the `main` branch.
 
@@ -161,7 +200,8 @@ To install new releases automatically at boot instead, add `karaoke.autoupdate=1
 | `batocera-services start ultrastar` | install / check (same as at boot) |
 | `/userdata/system/services/ultrastar status` | installed and available versions |
 | `/userdata/system/services/ultrastar upgrade` | install the latest release |
-| `/userdata/system/services/ultrastar update` | look for a new UltraStar AppImage now |
+| `/userdata/system/services/ultrastar update` | look for a new UltraStar AppImage and USDB Syncer now |
+| `/userdata/system/services/ultrastar syncer` | install / repair USDB Syncer now (program, deno, entry, add-ons) |
 | `/userdata/system/services/ultrastar theme` | reinstall the Neon theme (the current one is backed up) |
 
 ## Installed files
@@ -173,7 +213,9 @@ To install new releases automatically at boot instead, add `karaoke.autoupdate=1
 | `/userdata/system/configs/emulationstation/es_features_ultrastar.cfg` | options in ES |
 | `/userdata/system/configs/ultrastar/` | AppImage, `config.ini`, themes, fonts, scores, avatars, `launch.sh`, `apply-options.py`, log |
 | `/userdata/system/.ultrastardx` | link to the folder above |
-| `/userdata/roms/karaoke/` | songs, `UltraStar Deluxe.sh` (+ `.keys`), `gamelist.xml` |
+| `/userdata/roms/karaoke/` | songs, `UltraStar Deluxe.sh` and `USDB Syncer.sh` (+ `.keys`), `gamelist.xml` |
+| `/userdata/system/usdb_syncer/` | USDB Syncer program, `launch.sh`, `bin/deno`, your optional `youtube-cookies.txt` |
+| `/userdata/system/.local/share/usdb_syncer/addons/` | the four `batocera_*.py` add-ons |
 | `/userdata/system/batocera.conf` | `karaoke.emulator=sh`, `karaoke.core=sh`, `karaoke.bezel=none`, chosen options |
 
 ## Uninstall
@@ -184,13 +226,17 @@ rm /userdata/system/services/ultrastar
 rm /userdata/system/configs/emulationstation/es_systems_ultrastar.cfg \
    /userdata/system/configs/emulationstation/es_features_ultrastar.cfg
 sed -i '/^karaoke\./d' /userdata/system/batocera.conf
+# USDB Syncer (its settings and database stay in ~/.config/bohning and ~/.local/share/usdb_syncer)
+rm -r /userdata/system/usdb_syncer "/userdata/roms/karaoke/USDB Syncer.sh" "/userdata/roms/karaoke/USDB Syncer.sh.keys" \
+      /userdata/system/.local/share/usdb_syncer/addons/batocera_*.py
 ```
 
 Songs (`roms/karaoke`) and data (`configs/ultrastar`) stay in place.
 
 ## Compatibility
 
-Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0 (official Linux AppImage).
+Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0 (official Linux AppImage) and USDB Syncer v0.27.0.
+USDB Syncer only has an x86_64 Linux build.
 
 ## Development
 
@@ -198,6 +244,8 @@ Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0 (official Linux 
 - [`batocera/`](batocera): files installed for Batocera — `es_systems_ultrastar.cfg`, `es_features_ultrastar.cfg`
   (options), `launch.sh` and `apply-options.py` (options → `config.ini`, gamepad layout), the
   `UltraStar Deluxe.sh` entry, its pad2key `.keys` file and `gamelist.xml`.
+- [`syncer/`](syncer): USDB Syncer integration — `launch.sh`, the `USDB Syncer.sh` entry and its `.keys` file,
+  `gamelist-entry.xml` (added to an existing `gamelist.xml`) and the `addons/`.
 - [`theme/`](theme): the theme as installed (`themes/Neon.ini`, `themes/Neon/`, `fonts/`, `media/`).
 - [`tools/build-release.sh`](tools/build-release.sh) `vX.Y.Z`: builds the release files in `dist/`
   (`ultrastar-batocera.tar.gz`, `ultrastar-standalone`, and `ultrastar-neon-theme.tar.gz` for v1.0.x services).
@@ -213,5 +261,7 @@ The service, its log messages and the EmulationStation options are in English.
 - Service, theme and tools: **GPL-2.0**, like UltraStar Deluxe. The Neon theme is derived from UltraStar Deluxe's
   *Modern* theme (see [LICENSE](LICENSE)).
 - Inter font: SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).
+- USDB Syncer add-ons (`syncer/addons`): GPL-3.0-or-later, like USDB Syncer, which they extend. USDB Syncer and deno
+  are not redistributed here: the service downloads them from their official GitHub releases.
 - UltraStar Deluxe is not included: the service downloads the official AppImage from
   [UltraStar-Deluxe/USDX](https://github.com/UltraStar-Deluxe/USDX/releases).
