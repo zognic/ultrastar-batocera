@@ -87,27 +87,37 @@ An option left on **Auto** is not changed: the value set inside the game is kept
 
 | Menu | Options |
 |---|---|
-| **Game** | language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song |
+| **Game** | score database, language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song, check songs at startup |
 | **Singing** | microphone delay, microphone threshold (background noise), boost, lyrics effect, note lines, line bonus, score while singing, time bar |
 | **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Modern, Deluxe), videos, video preview, video size, visualization, screen fade |
 | **Sound** | background music and its volume, preview volume, ReplayGain |
 | **Controls** | gamepad layout (Xbox / Nintendo), gamepad in UltraStar, mouse |
 
+### Score databases
+
+*Game → Score database* keeps separate high scores and statistics: **Main** (`Ultrastar.db`, the default),
+**Family**, **Party**, **Friends** or **Practice** (`configs/ultrastar/scores/<name>.db`, created when first used).
+Set it for the whole system, or per game with *Start → Advanced game options*. Avatars and covers stay shared.
+
 ## Gamepad
 
-- UltraStar handles the gamepad natively: d-pad and stick to move, **A** to confirm, **B** to go back.
-- **Nintendo layout** (A on the right, B at the bottom): select it in *Contrôles → Disposition de la manette*.
+- UltraStar handles the gamepad natively: d-pad and right stick to move, **A** to confirm, **B** to go back,
+  **Y** song menu, **X** random song. The left stick moves a mouse cursor.
+- **Nintendo layout** (A on the right, B at the bottom): select it in *Controls → Gamepad layout*.
   A/B and X/Y are swapped for UltraStar only, and the help icons at the bottom of the screen follow.
 - Keys added by pad2key (`roms/karaoke/UltraStar Deluxe.sh.keys`):
 
   | Button | Key | Action |
   |---|---|---|
-  | Start | M | song menu |
-  | Select | P | playlist / pause |
+  | Start | P | pause / play while singing |
+  | Select | P | choose a playlist in the song list |
   | L1 / R1 | Page Up / Page Down | previous / next letter in the list |
+  | L2 / R2 | Ctrl + ← / Ctrl + → | back / forward 5 seconds while singing (skip a long intro) |
+  | L3 (left stick click) | Tab | show / hide the help of the screen |
+  | R3 (right stick click) | F5 | reload the songs (after adding some with USDB Syncer) |
 
-  For Start the file sends `KEY_SEMICOLON`, which is **M on a French AZERTY keyboard** (`system.kblayout=fr`).
-  With a QWERTY layout, change it to `KEY_M` (the service does not rewrite this file once it exists).
+  Batocera's own hotkeys (Hotkey + Start to quit, etc.) still work. The service updates this file with new
+  releases only if you have not edited it; an edited file is kept.
 
 ## The Neon theme
 

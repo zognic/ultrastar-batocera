@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # installed by the ultrastar service
 # Reads the karaoke.usdx_* options from batocera.conf (set in EmulationStation),
-# writes them to config.ini, then prints the environment variables to export.
-import os, re, sys, glob, shutil, subprocess
+# writes them to config.ini, then prints the shell lines to evaluate: environment variables
+# and USDX_ARGS, the extra command-line parameters of UltraStar.
+import os, re, sys, glob, shlex, shutil, subprocess
 
 CFG = "/userdata/system/configs/ultrastar"
 INI = os.path.join(CFG, "config.ini")
@@ -108,13 +109,31 @@ if changes and os.path.exists(INI):
         with open(INI, "w", encoding="utf-8") as f:
             f.write("\n".join(new) + "\n")
 
+# --- command-line parameters
+args = []
+# separate score databases: scores/<name>.db (the main one stays Ultrastar.db)
+SCORE_DBS = {"family", "party", "friends", "practice"}
+db = opts.get("usdx_scorefile", "")
+if db in SCORE_DBS:
+    path = os.path.join(CFG, "scores", db + ".db")
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if not os.path.exists(path):
+            open(path, "wb").close()      # empty file = empty SQLite database, UltraStar creates the tables
+        args += ["-ScoreFile", path]
+    except OSError:
+        pass
+if opts.get("usdx_check_songs") == "1":
+    args.append("-check-songs")
+print("USDX_ARGS=(" + " ".join(shlex.quote(a) for a in args) + ")")
+
 # --- gamepad layout
 layout = opts.get("usdx_pad_layout", "xbox")
 theme_dir = os.path.join(CFG, "themes", "Neon")
-icons = {"south": "[button]{}.south.png", "east": "[button]{}.east.png"}
-def set_icons(confirm, back):
-    for name, side in (("enter", confirm), ("esc", back)):
-        src = os.path.join(theme_dir, icons[side].format("dot"))
+# help icons: confirm (A), back (B) and song menu (Y, which UltraStar maps to the M key)
+def set_icons(confirm, back, menu):
+    for name, side in (("enter", confirm), ("esc", back), ("m", menu)):
+        src = os.path.join(theme_dir, f"[button]dot.{side}.png")
         dst = os.path.join(theme_dir, f"[button]{name}.png")
         if os.path.exists(src):
             with open(src, "rb") as a:
@@ -138,7 +157,7 @@ def swap(line):
     return ",".join(out)
 
 if layout == "nintendo":
-    set_icons("east", "south")
+    set_icons("east", "south", "west")
     env = os.environ.get("SDL_GAMECONTROLLERCONFIG", "")
     lines = [swap(l) for l in env.splitlines() if l.strip()]
     known = {l.split(",", 1)[0] for l in lines}
@@ -162,4 +181,4 @@ if layout == "nintendo":
     val = "\n".join(lines).replace("'", "")
     print(f"export SDL_GAMECONTROLLERCONFIG='{val}'")
 else:
-    set_icons("south", "east")
+    set_icons("south", "east", "north")

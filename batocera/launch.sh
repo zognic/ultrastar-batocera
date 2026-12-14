@@ -10,8 +10,9 @@ if [ ! -x "$APP" ]; then
     exit 1
 fi
 
-# Options chosen in EmulationStation -> config.ini, gamepad layout
+# Options chosen in EmulationStation -> config.ini, gamepad layout, extra parameters (USDX_ARGS)
+USDX_ARGS=()
 eval "$(python3 -I "$CFG/apply-options.py" "$(basename "${1:-UltraStar Deluxe.sh}")")"
 
 cd "$CFG" || exit 1
-exec "$APP" -SongPath "$ROMS"
+exec "$APP" -SongPath "$ROMS" "${USDX_ARGS[@]}"

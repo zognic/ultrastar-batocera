@@ -1,5 +1,5 @@
 #!/bin/bash
-# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe) — v1.1.2
+# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe) — v1.2.0
 # Repository: https://github.com/zognic/ultrastar-batocera
 #
 #   batocera-services enable ultrastar   -> run at every boot
@@ -25,7 +25,7 @@
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.1.2
+SERVICE_VERSION=v1.2.0
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -57,6 +57,10 @@ is_generated() {
     for m in "${MARKS[@]}"; do grep -q "^$m" "$1" && return 0; done
     return 1
 }
+
+# pad2key files shipped by earlier releases (md5): v1.0.x-v1.1.1, v1.1.2
+SHIPPED_KEYS="ede7298a512e6d18b12730ff2531d5fd 5e23ec6484f076884da4f363d3793faa"
+is_shipped_keys() { case " $SHIPPED_KEYS " in *" $(md5sum < "$1" | cut -d' ' -f1) "*) return 0;; esac; return 1; }
 
 # ---------------------------------------------------------------- song folder
 make_roms_dir() {
@@ -277,8 +281,15 @@ install_release() {
         tmp=$(mktemp); cp "$src/batocera/UltraStar Deluxe.sh" "$tmp"
         install_if_changed "$tmp" "$LAUNCHER"; chmod 755 "$LAUNCHER"
     fi
-    # pad2key keys and ES game entry: never overwritten (user-editable)
-    [ -e "$LAUNCHER.keys" ] || { cp "$src/batocera/UltraStar Deluxe.sh.keys" "$LAUNCHER.keys" && log "installed: $LAUNCHER.keys"; }
+    # pad2key keys: replaced only if unchanged since an earlier release (user edits are kept)
+    if [ ! -e "$LAUNCHER.keys" ] || is_shipped_keys "$LAUNCHER.keys"; then
+        tmp=$(mktemp); cp "$src/batocera/UltraStar Deluxe.sh.keys" "$tmp"
+        [ -e "$LAUNCHER.keys" ] && cp -a "$LAUNCHER.keys" "$CFG/keys.bak"
+        install_if_changed "$tmp" "$LAUNCHER.keys"; chmod 644 "$LAUNCHER.keys"
+    elif ! cmp -s "$src/batocera/UltraStar Deluxe.sh.keys" "$LAUNCHER.keys"; then
+        log "$LAUNCHER.keys was edited by hand: kept (new version: $src/batocera/UltraStar Deluxe.sh.keys)"
+    fi
+    # ES game entry: never overwritten (user-editable)
     [ -e "$ROMS/gamelist.xml" ] || { cp "$src/batocera/gamelist.xml" "$ROMS/gamelist.xml" && log "installed: $ROMS/gamelist.xml"; }
     install_theme_from "$src" "$theme_force" && [ ! -e "$CFG/release.version" ] && theme_new=1
     [ -e "$CFG/themes/Neon.ini" ] && cp -a "$src/media/." "$CFG/media/" 2>/dev/null

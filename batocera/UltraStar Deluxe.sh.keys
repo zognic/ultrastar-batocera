@@ -1,14 +1,22 @@
 {
     "actions_player1": [
-        { "trigger": "start",    "type": "key", "target": "KEY_SEMICOLON", "description": "Menu (M on AZERTY)" },
-        { "trigger": "select",   "type": "key", "target": "KEY_P",         "description": "Playlist / Pause (P)" },
-        { "trigger": "pageup",   "type": "key", "target": "KEY_PAGEUP",    "description": "Previous letter" },
-        { "trigger": "pagedown", "type": "key", "target": "KEY_PAGEDOWN",  "description": "Next letter" }
+        { "trigger": "start",    "type": "key", "target": "KEY_P",                       "description": "Pause / play (P)" },
+        { "trigger": "select",   "type": "key", "target": "KEY_P",                       "description": "Playlists in the song list (P)" },
+        { "trigger": "pageup",   "type": "key", "target": "KEY_PAGEUP",                  "description": "Previous letter" },
+        { "trigger": "pagedown", "type": "key", "target": "KEY_PAGEDOWN",                "description": "Next letter" },
+        { "trigger": "l2",       "type": "key", "target": ["KEY_LEFTCTRL", "KEY_LEFT"],  "description": "Back 5 seconds" },
+        { "trigger": "r2",       "type": "key", "target": ["KEY_LEFTCTRL", "KEY_RIGHT"], "description": "Forward 5 seconds" },
+        { "trigger": "l3",       "type": "key", "target": "KEY_TAB",                     "description": "Show / hide help" },
+        { "trigger": "r3",       "type": "key", "target": "KEY_F5",                      "description": "Reload songs" }
     ],
     "actions_player2": [
-        { "trigger": "start",    "type": "key", "target": "KEY_SEMICOLON" },
+        { "trigger": "start",    "type": "key", "target": "KEY_P" },
         { "trigger": "select",   "type": "key", "target": "KEY_P" },
         { "trigger": "pageup",   "type": "key", "target": "KEY_PAGEUP" },
-        { "trigger": "pagedown", "type": "key", "target": "KEY_PAGEDOWN" }
+        { "trigger": "pagedown", "type": "key", "target": "KEY_PAGEDOWN" },
+        { "trigger": "l2",       "type": "key", "target": ["KEY_LEFTCTRL", "KEY_LEFT"] },
+        { "trigger": "r2",       "type": "key", "target": ["KEY_LEFTCTRL", "KEY_RIGHT"] },
+        { "trigger": "l3",       "type": "key", "target": "KEY_TAB" },
+        { "trigger": "r3",       "type": "key", "target": "KEY_F5" }
     ]
 }
