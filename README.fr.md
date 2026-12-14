@@ -4,8 +4,8 @@
 
 Un service Batocera qui installe [UltraStar Deluxe](https://github.com/UltraStar-Deluxe/USDX) comme un vrai système
 **Karaoké** dans EmulationStation, avec ses options réglables depuis le menu du jeu, la manette prise en charge,
-**Neon**, un thème moderne pensé pour les écrans 16/9, et [USDB Syncer](https://github.com/bohning/usdb_syncer)
-pour télécharger de nouvelles chansons directement depuis la télé.
+**Neon**, un thème moderne pensé pour les écrans 16/9, et, si vous l'activez,
+[USDB Syncer](https://github.com/bohning/usdb_syncer) pour télécharger des chansons directement depuis la télé.
 
 *[English version](README.md)*
 
@@ -37,8 +37,8 @@ Le service est un petit installateur. À son premier démarrage, il télécharge
    et **sans décoration** (bezel désactivé) ;
 6. en arrière-plan : télécharge la **dernière AppImage** d'UltraStar si elle est plus récente,
    copie les polices de secours depuis l'AppImage, et vérifie s'il existe une **nouvelle release** de ce dépôt ;
-7. en arrière-plan : installe ou met à jour **USDB Syncer** et son entrée « USDB Syncer — Add songs »
-   (voir [Ajouter des chansons](#ajouter-des-chansons)).
+7. en arrière-plan, **seulement si vous l'avez activé** : installe ou met à jour **USDB Syncer** et son entrée
+   « USDB Syncer — Add songs » (voir [Avec USDB Syncer](#avec-usdb-syncer-facultatif)).
 
 Le service ne supprime et n'écrase jamais rien d'autre que les fichiers qu'il génère lui-même.
 Avant de modifier `config.ini`, il en garde une copie (`config.ini.before-service`, puis `config.ini.bak`).
@@ -56,8 +56,8 @@ batocera-services enable ultrastar     # au démarrage
 batocera-services start ultrastar      # tout de suite
 ```
 
-L'AppImage (~60 Mo), le thème et USDB Syncer (~270 Mo avec deno) se téléchargent en arrière-plan : comptez
-quelques minutes, puis rechargez la liste
+L'AppImage (~60 Mo) et le thème se téléchargent en arrière-plan (ainsi qu'USDB Syncer, ~270 Mo avec deno, si
+vous l'activez) : comptez quelques minutes, puis rechargez la liste
 des jeux d'EmulationStation (ou redémarrez). Le journal est dans
 `/userdata/system/configs/ultrastar/service.log`.
 
@@ -99,12 +99,21 @@ vérifiés un par un (SHA-256) ; ce dépôt-ci ne les redistribue pas.
 Supprimez son dossier si vous n'en voulez pas : elle n'est pas réinstallée. Un dossier qui contient déjà des
 chansons ne la reçoit jamais. Pour l'installer à la main : `/userdata/system/services/ultrastar example`.
 
-### Avec USDB Syncer, sur la Batocera
+### Avec USDB Syncer (facultatif)
 
-[USDB Syncer](https://github.com/bohning/usdb_syncer) télécharge des chansons depuis
-[usdb.animux.de](https://usdb.animux.de) (compte gratuit nécessaire) : les paroles viennent d'USDB, l'audio et la
-vidéo de YouTube. Le service l'installe sous le nom **« USDB Syncer — Add songs »** dans le système Karaoké, déjà
-réglé pour télécharger dans `roms/karaoke`.
+[USDB Syncer](https://github.com/bohning/usdb_syncer) est un programme tiers qui télécharge des chansons : les
+paroles depuis [usdb.animux.de](https://usdb.animux.de) (compte gratuit nécessaire), l'audio et la vidéo depuis
+YouTube. **Il est désactivé par défaut**, car ces chansons sont pour la plupart protégées par le droit d'auteur
+(voir [Mentions légales](#mentions-légales)).
+
+**Pour l'activer :** dans EmulationStation, options du système Karaoké → **SONG DOWNLOADER** → *USDB SYNCER* →
+**On** (ou `karaoke.syncer=1` dans `/userdata/system/batocera.conf`). La description de l'option dit exactement ce
+qu'elle fait. Au démarrage suivant de Batocera (internet nécessaire), le service télécharge USDB Syncer et deno, les
+tient à jour, et ajoute **« USDB Syncer — Add songs »** au système Karaoké, réglé pour télécharger dans
+`roms/karaoke`. Pour l'installer tout de suite : `/userdata/system/services/ultrastar syncer`.
+Désactivé à nouveau, USDB Syncer n'est plus mis à jour (rien n'est supprimé : effacez `/userdata/system/usdb_syncer`
+et les deux fichiers `USDB Syncer.sh*` pour le désinstaller). Une machine qui l'avait déjà (v1.3.0 à v1.5.0) le
+garde activé.
 
 - **Commandes :** le plus simple est une souris et un clavier (un clavier est nécessaire pour se connecter et
   chercher). À la manette, le stick gauche déplace la souris, **A** clique, **B** fait un clic droit,
@@ -113,26 +122,17 @@ réglé pour télécharger dans `roms/karaoke`.
   mémoire seulement**, jamais écrit sur le disque. Il faut le retaper à chaque redémarrage d'USDB Syncer.
 - **Vos chansons sont protégées :** la mise à jour automatique et la suppression des chansons retirées d'USDB
   sont toujours désactivées, quels que soient les réglages. USDB Syncer ne télécharge que ce que vous choisissez.
-- **Téléchargez par petits lots** (20 à 30 chansons) : après une centaine de téléchargements d'affilée, YouTube
-  répond *« Sign in to confirm you're not a bot »* et l'audio manque. Attendez quelques heures, puis
-  resélectionnez ces chansons et cliquez sur *Download*.
-- **Cookies YouTube (facultatif) :** quand YouTube bloque, USDB Syncer peut réessayer avec les cookies d'un compte
-  YouTube. Exportez les cookies de youtube.com au format Netscape (par exemple avec l'extension
-  *Get cookies.txt LOCALLY*, depuis une fenêtre privée que vous fermez ensuite) et enregistrez-les sous
-  `/userdata/system/usdb_syncer/youtube-cookies.txt`. Ils ne servent qu'à réessayer un téléchargement bloqué.
-  Utilisez un compte secondaire : YouTube peut restreindre un compte qui télécharge beaucoup. Supprimez le fichier
-  pour arrêter.
-- **Pas voulu sur cette machine ?** Ajoutez `karaoke.syncer=0` dans `/userdata/system/batocera.conf` avant le
-  premier démarrage. Rien de ce qui est déjà installé n'est supprimé.
-
+- **YouTube limite les téléchargements :** après beaucoup de téléchargements d'affilée, il répond
+  *« Sign in to confirm you're not a bot »* et l'audio manque. Ce projet ne cherche pas à contourner cette limite :
+  téléchargez quelques chansons à la fois, et réessayez plus tard.
 Tout USDB Syncer est dans **`/userdata/system/usdb_syncer/`** : le programme, deno, ses réglages (`config/`), sa
 base, son journal et ses add-ons (`data/usdb_syncer/`) et son cache (`cache/`). Pour le sauvegarder ou le supprimer,
 il n'y a que ce dossier. Les réglages et la base d'une installation précédente (`~/.config/bohning`,
 `~/.local/share/usdb_syncer`) y sont déplacés une fois.
 
-Comment ça marche sur Batocera : quatre petits add-ons (dans `data/usdb_syncer/addons/`, venant de
-[`syncer/addons`](syncer/addons)) apportent le trousseau en mémoire, la fenêtre plein écran, la protection des
-chansons et les cookies YouTube. La version Linux d'USDB Syncer n'inclut pas **deno**, le moteur JavaScript dont
+Comment ça marche sur Batocera : trois petits add-ons (dans `data/usdb_syncer/addons/`, venant de
+[`syncer/addons`](syncer/addons)) apportent le trousseau en mémoire, la fenêtre plein écran et la protection des
+chansons. La version Linux d'USDB Syncer n'inclut pas **deno**, le moteur JavaScript dont
 yt-dlp a besoin pour YouTube : le service installe la version avec laquelle USDB Syncer est construit dans
 `/userdata/system/usdb_syncer/bin/`.
 
@@ -258,7 +258,7 @@ Le service, les fichiers EmulationStation, le lanceur et le thème viennent alor
 toujours ensemble. L'ancien thème est sauvegardé dans `configs/ultrastar/backups/`, l'ancien service en
 `ultrastar.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés.
 
-L'AppImage d'UltraStar et USDB Syncer sont des programmes d'autres projets : le service installe leur dernière
+L'AppImage d'UltraStar et USDB Syncer (s'il est activé) sont des programmes d'autres projets : le service installe leur dernière
 version au démarrage (la précédente est gardée), et jamais pendant qu'ils tournent. Le lanceur, les add-ons et les
 touches d'USDB Syncer ne sont remplacés par une nouvelle release que si vous ne les avez pas modifiés ; un fichier
 modifié est conservé (le journal l'indique).
@@ -275,7 +275,7 @@ Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `ka
 | `/userdata/system/services/ultrastar upgrade` | installe la dernière release |
 | `/userdata/system/services/ultrastar update` | cherche une nouvelle AppImage d'UltraStar et un nouvel USDB Syncer tout de suite |
 | `/userdata/system/services/ultrastar example` | installe la chanson d'exemple (domaine public) |
-| `/userdata/system/services/ultrastar syncer` | installe / répare USDB Syncer tout de suite (programme, deno, entrée, add-ons) |
+| `/userdata/system/services/ultrastar syncer` | installe / répare USDB Syncer tout de suite, s'il est activé (programme, deno, entrée, add-ons) |
 | `/userdata/system/services/ultrastar theme` | réinstalle le thème Neon (l'actuel est sauvegardé) |
 
 ## Fichiers installés
@@ -288,7 +288,7 @@ Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `ka
 | `/userdata/system/configs/ultrastar/` | AppImage, `config.ini`, thèmes, polices, scores, avatars, `launch.sh`, `apply-options.py`, journal |
 | `/userdata/system/.ultrastardx` | lien vers le dossier ci-dessus |
 | `/userdata/roms/karaoke/` | chansons, `UltraStar Deluxe.sh` et `USDB Syncer.sh` (+ `.keys`), `gamelist.xml` |
-| `/userdata/system/usdb_syncer/` | tout USDB Syncer : programme, `launch.sh`, `bin/deno`, `config/` (réglages), `data/usdb_syncer/` (base, journal, `addons/`), `cache/`, votre `youtube-cookies.txt` facultatif |
+| `/userdata/system/usdb_syncer/` | tout USDB Syncer : programme, `launch.sh`, `bin/deno`, `config/` (réglages), `data/usdb_syncer/` (base, journal, `addons/`), `cache/` — seulement si activé |
 | `/userdata/system/batocera.conf` | `karaoke.emulator=sh`, `karaoke.core=sh`, `karaoke.bezel=none`, options choisies |
 
 ## Désinstaller
@@ -304,6 +304,18 @@ rm -r /userdata/system/usdb_syncer "/userdata/roms/karaoke/USDB Syncer.sh" "/use
 ```
 
 Les chansons (`roms/karaoke`) et les données (`configs/ultrastar`) restent en place.
+
+## Mentions légales
+
+Ce projet n'installe que des logiciels : UltraStar Deluxe et, si vous l'activez, USDB Syncer, tous deux libres et
+téléchargés depuis leurs releases officielles. **Il n'héberge, ne fournit et ne distribue aucune chanson**, à part la
+[chanson d'exemple](#chanson-dexemple) du domaine public, téléchargée depuis le dépôt officiel d'UltraStar Deluxe.
+
+La plupart des chansons sont protégées par le droit d'auteur, et les conditions d'utilisation de YouTube
+encadrent le téléchargement. **Vous seul êtes responsable** de ce que vous téléchargez et du respect du droit
+d'auteur et de ces conditions dans votre pays. Des sources libres existent : les
+[chansons Creative Commons](https://github.com/UltraStar-Deluxe/songs) du projet UltraStar Deluxe, ou vos propres
+fichiers musicaux transformés en chansons UltraStar.
 
 ## Compatibilité
 

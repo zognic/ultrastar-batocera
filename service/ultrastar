@@ -1,5 +1,5 @@
 #!/bin/bash
-# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.5.0
+# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.6.0
 # Repository: https://github.com/zognic/ultrastar-batocera
 #
 #   batocera-services enable ultrastar   -> run at every boot
@@ -12,8 +12,8 @@
 #   /userdata/system/services/ultrastar theme    -> reinstall the Neon theme from the latest release
 #
 # Copying this single file to a Batocera machine is enough: on first start it downloads the latest
-# release of the repository (EmulationStation files, launcher, Neon theme), the UltraStar AppImage
-# and USDB Syncer (song downloader, "USDB Syncer — Add songs" in the Karaoké system).
+# release of the repository (EmulationStation files, launcher, Neon theme) and the UltraStar AppImage.
+# USDB Syncer (song downloader) is optional and only installed when it is turned on.
 # After that, at every boot, it only writes in its log that a newer release exists, without
 # installing it. To install new releases automatically: karaoke.autoupdate=1 in batocera.conf
 # (published releases only, never the main branch).
@@ -24,13 +24,14 @@
 #      and makes ~/.ultrastardx a symbolic link to that folder;
 #   3. adds base settings to config.ini without overwriting existing values;
 #   4. sets up the system in batocera.conf (sh emulator, never any decoration);
-#   5. in the background: AppImage, fallback fonts, repository release, USDB Syncer.
-# USDB Syncer is not installed when karaoke.syncer=0 is set in batocera.conf.
+#   5. in the background: AppImage, fallback fonts, repository release, USDB Syncer if turned on.
+# USDB Syncer is installed only with karaoke.syncer=1 in batocera.conf (EmulationStation: Karaoké
+# system options → SONG DOWNLOADER). Turned off, an existing install is kept but no longer updated.
 # On a first install with no songs yet, one example song is downloaded (public domain, see below).
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.5.0
+SERVICE_VERSION=v1.6.0
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -280,11 +281,22 @@ install_example_song() {    # install_example_song <force>
 # Song downloader (https://github.com/bohning/usdb_syncer), shown as "USDB Syncer — Add songs"
 # in the Karaoké system. The program and deno are downloaded from their GitHub releases;
 # launcher, add-ons, pad2key keys and game entry come from the release of this repository.
-# Nothing personal is ever written: the USDB password stays in memory (add-on), and the
-# optional YouTube cookies file ($SYNCER_DIR/youtube-cookies.txt) is the user's own.
-syncer_enabled() { [ "$(batocera-settings-get karaoke.syncer 2>/dev/null)" != "0" ]; }
+# Nothing personal is ever written: the USDB password stays in memory (add-on).
+# Optional, off by default: it downloads songs from YouTube, which are mostly protected by
+# copyright, so it is only installed when the user turns it on (karaoke.syncer=1).
+syncer_setting() { batocera-settings-get karaoke.syncer 2>/dev/null; }
+syncer_enabled() { [ "$(syncer_setting)" = "1" ]; }
 syncer_running() { pgrep -f "USDB_Syncer-.*-Linux" >/dev/null; }
 syncer_app() { ls -1 "$SYNCER_DIR"/USDB_Syncer-*-Linux 2>/dev/null | sort -V | tail -1; }
+
+# Up to v1.5.0 USDB Syncer was installed by default: a machine that already has it, and no
+# setting, keeps it turned on (karaoke.syncer=1) so that nothing changes for its owner.
+adopt_syncer() {
+    [ -z "$(syncer_setting)" ] || return 0
+    if [ -n "$(syncer_app)" ] || [ -e "$SYNCER_LAUNCHER" ]; then
+        batocera-settings-set karaoke.syncer 1 && log "USDB Syncer already installed: kept turned on (karaoke.syncer=1)"
+    fi
+}
 deno_version() { "$SYNCER_DIR/bin/deno" --version 2>/dev/null | awk 'NR==1 {print $2}'; }
 
 # Adds the USDB Syncer entry to gamelist.xml when it has none (a backup is made first)
@@ -357,6 +369,17 @@ install_syncer_files() {
     return $changed
 }
 
+# Turned on after the release was installed (EmulationStation option): entry, launcher and
+# add-ons come from the release, so install them now if they are missing.
+ensure_syncer_files() {
+    local tmp
+    syncer_enabled || return 0
+    [ -e "$SYNCER_LAUNCHER" ] && [ -e "$SYNCER_DIR/launch.sh" ] && return 0
+    tmp=$(mktemp -d)
+    if fetch_release "$tmp"; then install_syncer_files "$tmp" && reload_es; fi
+    rm -rf "$tmp"
+}
+
 # deno: JavaScript runtime that yt-dlp needs for YouTube. The Linux build of USDB Syncer does
 # not include it, so the version USDB Syncer is built with (its uv.lock) goes into $SYNCER_DIR/bin.
 ensure_deno() {
@@ -427,11 +450,15 @@ for a in d.get("assets", []):
 
 syncer_status() {
     local app v
-    syncer_enabled || { echo "disabled (karaoke.syncer=0)"; return; }
     app=$(syncer_app)
-    [ -n "$app" ] || { echo "missing (run: $SELF syncer)"; return; }
+    if ! syncer_enabled; then
+        if [ -n "$app" ]; then echo "installed, turned off: no longer updated (karaoke.syncer=1 to turn it on)"
+        else echo "off (optional: EmulationStation > Karaoké system options > SONG DOWNLOADER)"; fi
+        return
+    fi
+    [ -n "$app" ] || { echo "turned on, not installed yet (run: $SELF syncer)"; return; }
     v=${app##*/USDB_Syncer-}
-    echo "v${v%-Linux}, deno $(deno_version || true), YouTube cookies: $([ -f "$SYNCER_DIR/youtube-cookies.txt" ] && echo yes || echo no)"
+    echo "v${v%-Linux}, deno $(deno_version || true)"
 }
 
 # ---------------------------------------------------------------- repository release
@@ -578,11 +605,12 @@ case "$1" in
         link_data_dir
         [ -n "$(seed_config 0)" ] && log "config.ini: base settings added"
         set_defaults
+        adopt_syncer
         ( update_appimage; ensure_fonts; check_release; install_example_song 0
-          syncer_enabled && migrate_syncer_data; update_syncer ) </dev/null >/dev/null 2>&1 &
+          syncer_enabled && { migrate_syncer_data; ensure_syncer_files; }; update_syncer ) </dev/null >/dev/null 2>&1 &
         ;;
     upgrade|selfupdate)
-        do_install 1; update_syncer; status
+        adopt_syncer; do_install 1; update_syncer; status
         ;;
     update)
         update_appimage; ensure_fonts; update_syncer; tail -4 "$LOG"
@@ -593,8 +621,12 @@ case "$1" in
         rm -rf "$tmp"; tail -2 "$LOG"
         ;;
     syncer)
-        if ! syncer_enabled; then echo "USDB Syncer is disabled (karaoke.syncer=0 in batocera.conf)"
+        adopt_syncer
+        if ! syncer_enabled; then
+            echo "USDB Syncer is optional and turned off. To install it, turn it on in EmulationStation"
+            echo "(Karaoké system options > SONG DOWNLOADER) or set karaoke.syncer=1, then run this again."
         else
+            migrate_syncer_data
             tmp=$(mktemp -d)
             if fetch_release "$tmp"; then install_syncer_files "$tmp" && reload_es; fi
             rm -rf "$tmp"
