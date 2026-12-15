@@ -190,7 +190,7 @@ Les libellés des options sont en anglais (GAME, SINGING, DISPLAY, SOUND, CONTRO
 |---|---|
 | **Jeu** (GAME) | base de scores, langue, difficulté, tri des chansons, présentation de la liste (liste, roulette, échiquier), regroupement par dossiers, affichage des scores, action après le choix d'une chanson, quitter sans confirmation (Q), vérification des chansons au démarrage |
 | **Chant** (SINGING) | délai du micro, seuil du micro (bruit de fond), amplification, effet des paroles, lignes de notes, bonus de phrase, score pendant le chant, barre de temps |
-| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Carbon, Modern, Deluxe), couleur du thème, vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans |
+| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Carbon, Modern, Deluxe), couleur du thème, vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans, paroles sur le DMD et leur délai |
 | **Son** (SOUND) | musique de fond et son volume, volume de l'aperçu, normalisation (ReplayGain) |
 | **Contrôles** (CONTROLS) | disposition de la manette (Xbox / Nintendo), manette dans UltraStar, souris |
 
@@ -262,6 +262,22 @@ pour un joueur : c'est avec lui que ce projet a été testé.
 UltraStar se joue avec toute manette reconnue par Batocera (dispositions Xbox et Nintendo, voir [Manette](#manette)).
 Un **clavier et une souris** sont utiles pour USDB Syncer (connexion, recherche de chansons) et pour saisir les
 noms des joueurs.
+
+### Paroles sur un DMD
+
+Avec un **DMD** (afficheur matriciel 128x32, par exemple un ZeDMD), les paroles de la chanson chantée peuvent y
+défiler : la partie chantée s'allume en couleur et la ligne suivante s'affiche dessous ; en duo, chaque chanteur a sa
+ligne. Pendant l'intro, le titre et l'artiste s'affichent, et l'image d'avant (le logo du jeu) revient à la fin
+de la chanson.
+
+1. Activer le serveur DMD : *Menu principal → Paramètres système → Services → DMD_REAL* (ou *DMD_SIMULATOR* pour
+   essayer sans DMD).
+2. Activer *AFFICHAGE → DMD LYRICS* dans les options du système Karaoké (désactivé par défaut).
+3. Si les paroles arrivent trop tôt ou trop tard, régler *AFFICHAGE → DMD LYRICS DELAY*.
+
+UltraStar ne dit pas aux autres programmes ce qu'il joue : `dmd-lyrics.py` le surveille. Il trouve la chanson grâce
+au fichier audio qu'UltraStar a ouvert, et le début du chant quand UltraStar relit le `.TXT` de la chanson. Une
+pause est rattrapée quelques secondes après. Ce qu'il détecte est écrit dans `configs/ultrastar/logs/dmd-lyrics.log`.
 
 ## Le thème Neon
 
@@ -335,7 +351,7 @@ Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `ka
 | `/userdata/system/services/ultrastar` | le service |
 | `/userdata/system/configs/emulationstation/es_systems_ultrastar.cfg` | système Karaoké |
 | `/userdata/system/configs/emulationstation/es_features_ultrastar.cfg` | options dans ES |
-| `/userdata/system/configs/ultrastar/` | AppImage, `config.ini`, thèmes, polices, scores, avatars, `launch.sh`, `apply-options.py`, journal |
+| `/userdata/system/configs/ultrastar/` | AppImage, `config.ini`, thèmes, polices, scores, avatars, `launch.sh`, `apply-options.py`, `dmd-lyrics.py`, journaux |
 | `/userdata/system/.ultrastardx` | lien vers le dossier ci-dessus |
 | `/userdata/roms/karaoke/` | chansons, `UltraStar Deluxe.sh` et `USDB Syncer.sh` (+ `.keys`), `gamelist.xml` |
 | `/userdata/system/usdb_syncer/` | tout USDB Syncer : programme, `launch.sh`, `bin/deno`, `config/` (réglages), `data/usdb_syncer/` (base, journal, `addons/`), `cache/` — seulement si activé |

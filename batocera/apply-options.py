@@ -154,6 +154,14 @@ if opts.get("usdx_check_songs") == "1":
     args.append("-check-songs")
 print("USDX_ARGS=(" + " ".join(shlex.quote(a) for a in args) + ")")
 
+# --- lyrics on the DMD (dmd-lyrics.py, started by launch.sh when the option is on; off by default)
+print("USDX_DMD=" + ("on" if opts.get("usdx_dmd") == "on" else "off"))
+try:
+    offset = max(-5.0, min(5.0, float(opts.get("usdx_dmd_offset", "0"))))
+except ValueError:
+    offset = 0.0
+print(f"USDX_DMD_OFFSET={offset:g}")
+
 # --- gamepad layout
 layout = opts.get("usdx_pad_layout", "xbox")
 theme_dirs = [os.path.join(CFG, "themes", t) for t in ("Neon", "Carbon")]

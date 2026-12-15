@@ -181,7 +181,7 @@ An option left on **Auto** is not changed: the value set inside the game is kept
 |---|---|
 | **Game** | score database, language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song, quit without confirmation (Q), check songs at startup |
 | **Singing** | microphone delay, microphone threshold (background noise), boost, lyrics effect, note lines, line bonus, score while singing, time bar |
-| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Carbon, Modern, Deluxe), theme colour, videos, video preview, video size, visualization, screen fade |
+| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Carbon, Modern, Deluxe), theme colour, videos, video preview, video size, visualization, screen fade, lyrics on the DMD and their delay |
 | **Sound** | background music and its volume, preview volume, ReplayGain |
 | **Controls** | gamepad layout (Xbox / Nintendo), gamepad in UltraStar, mouse |
 
@@ -249,6 +249,21 @@ for one player: it is what this project was tested with.
 
 UltraStar is played with any gamepad Batocera knows (Xbox and Nintendo layouts, see [Gamepad](#gamepad)).
 A **keyboard and mouse** are useful for USDB Syncer (logging in, searching songs) and to type player names.
+
+### Lyrics on a DMD
+
+With a **DMD** (dot-matrix display, 128x32, such as a ZeDMD), the lyrics of the song being sung can scroll on it:
+the sung part lights up in colour and the next line is shown below; in duets each singer has a row. During the
+intro the title and artist are shown, and the previous picture (the game logo) comes back when the song ends.
+
+1. Turn on the DMD server: *Main menu → System settings → Services → DMD_REAL* (or *DMD_SIMULATOR* to try it
+   without a DMD).
+2. Turn on *DISPLAY → DMD LYRICS* in the Karaoké system options (off by default).
+3. If the lyrics come too early or too late, adjust *DISPLAY → DMD LYRICS DELAY*.
+
+UltraStar does not tell other programs what it plays, so `dmd-lyrics.py` watches it: it finds the song from the
+audio file UltraStar has open, and the start of the singing when UltraStar reads the song's `.TXT` again. A
+pause is followed a few seconds later. What it detects is written to `configs/ultrastar/logs/dmd-lyrics.log`.
 
 ## The Neon theme
 
@@ -320,7 +335,7 @@ To install new releases automatically at boot instead, add `karaoke.autoupdate=1
 | `/userdata/system/services/ultrastar` | the service |
 | `/userdata/system/configs/emulationstation/es_systems_ultrastar.cfg` | Karaoké system |
 | `/userdata/system/configs/emulationstation/es_features_ultrastar.cfg` | options in ES |
-| `/userdata/system/configs/ultrastar/` | AppImage, `config.ini`, themes, fonts, scores, avatars, `launch.sh`, `apply-options.py`, log |
+| `/userdata/system/configs/ultrastar/` | AppImage, `config.ini`, themes, fonts, scores, avatars, `launch.sh`, `apply-options.py`, `dmd-lyrics.py`, logs |
 | `/userdata/system/.ultrastardx` | link to the folder above |
 | `/userdata/roms/karaoke/` | songs, `UltraStar Deluxe.sh` and `USDB Syncer.sh` (+ `.keys`), `gamelist.xml` |
 | `/userdata/system/usdb_syncer/` | all of USDB Syncer: program, `launch.sh`, `bin/deno`, `config/` (settings), `data/usdb_syncer/` (database, log, `addons/`), `cache/` — only if turned on |

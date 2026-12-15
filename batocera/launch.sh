@@ -15,4 +15,9 @@ USDX_ARGS=()
 eval "$(python3 -I "$CFG/apply-options.py" "$(basename "${1:-UltraStar Deluxe.sh}")")"
 
 cd "$CFG" || exit 1
+# lyrics on the DMD (option DMD LYRICS; needs the DMD server, service dmd_real or dmd_simulator); it quits with UltraStar
+if [ "$USDX_DMD" = on ] && [ -f "$CFG/dmd-lyrics.py" ]; then
+    mkdir -p "$CFG/logs"
+    python3 -I "$CFG/dmd-lyrics.py" --pid $$ --offset "${USDX_DMD_OFFSET:-0}" >"$CFG/logs/dmd-lyrics.log" 2>&1 </dev/null &
+fi
 exec "$APP" -SongPath "$ROMS" "${USDX_ARGS[@]}"
