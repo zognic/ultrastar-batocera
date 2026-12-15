@@ -265,6 +265,8 @@ noms des joueurs.
 
 ### Paroles sur un DMD
 
+<p align="center"><img src="screenshots/dmd-lyrics.gif" alt="Paroles de karaoké qui défilent sur un DMD 128x32" width="640"></p>
+
 Avec un **DMD** (afficheur matriciel 128x32, par exemple un ZeDMD), les paroles de la chanson chantée peuvent y
 défiler : la partie chantée s'allume en couleur et la ligne suivante s'affiche dessous ; en duo, chaque chanteur a sa
 ligne. Pendant l'intro, le titre et l'artiste s'affichent, et l'image d'avant (le logo du jeu) revient à la fin
@@ -416,6 +418,8 @@ USDB Syncer n'existe sous Linux qu'en x86_64.
 
 - `tools/make_carbon.py` : génère le thème Carbon à partir de Neon (à relancer après toute modification de Neon ;
   la construction de la release refuse un Carbon pas à jour).
+- `tools/make_dmd_gif.py` : dessine `screenshots/dmd-lyrics.gif`, une chanson de démonstration (paroles inventées)
+  sur un DMD 128x32, avec le rendu de `dmd-lyrics.py` lui-même.
 - Service, thème et outils : **GPL-2.0**, comme UltraStar Deluxe. Les thèmes Neon et Carbon sont dérivés du thème *Modern*
   d'UltraStar Deluxe (voir [LICENSE](LICENSE)).
 - Police Inter : SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).

@@ -252,6 +252,8 @@ A **keyboard and mouse** are useful for USDB Syncer (logging in, searching songs
 
 ### Lyrics on a DMD
 
+<p align="center"><img src="screenshots/dmd-lyrics.gif" alt="Karaoke lyrics scrolling on a 128x32 DMD" width="640"></p>
+
 With a **DMD** (dot-matrix display, 128x32, such as a ZeDMD), the lyrics of the song being sung can scroll on it:
 the sung part lights up in colour and the next line is shown below; in duets each singer has a row. During the
 intro the title and artist are shown, and the previous picture (the game logo) comes back when the song ends.
@@ -395,6 +397,8 @@ USDB Syncer only has an x86_64 Linux build.
   and avatar, pause screen, party trophy). Usage: `python3 tools/make_icons.py theme/themes/Neon`.
 - `tools/make_carbon.py`: generates the Carbon theme from Neon (rerun it after any change to Neon; the release
   build refuses an out-of-date Carbon).
+- `tools/make_dmd_gif.py`: draws `screenshots/dmd-lyrics.gif`, a demo song (made-up lyrics) on a 128x32 DMD, with
+  the drawing of `dmd-lyrics.py` itself.
 
 The service, its log messages and the EmulationStation options are in English.
 
