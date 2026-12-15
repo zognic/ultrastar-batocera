@@ -34,6 +34,15 @@ COLORS = {                       # same names as Neon.ini, Carbon values
     "NeonAccent2": (112, 8, 8),
     "NeonPanel": (40, 40, 42),
 }
+ACCENT = {                       # Neon.ini line -> Carbon.ini line (only used by the accent sections)
+    "Int = 0.85": "Int = 0.62",
+    "DColor = ColorDark": "DColor = Gray",
+    "DInt = 0.25": "DInt = 0.36",
+    "DInt = 0.18": "DInt = 0.27",
+    "SBGInt = 0.55": "SBGInt = 0.45",
+    "SBGDColor = ColorDark": "SBGDColor = Gray",
+    "SBGDInt = 0.18": "SBGDInt = 0.27",
+}
 KEEP = re.compile(r"^\[(score\]rating_[1-7]|color\]|editsub\])")   # colours that carry a meaning
 REDRAWN = {"[bg-main]neon.jpg", "[bg-load]neon.jpg", "[neon]logo.png", "[main]songCover.png"}
 
@@ -43,6 +52,11 @@ def theme_ini():
     t = open(os.path.join(THEMES, "Neon.ini"), encoding="utf-8").read()
     t = t.replace("Name = Neon", "Name = Carbon", 1).replace("DefaultSkin = Nuit", "DefaultSkin = Fibre", 1)
     t = re.sub(r"^Creator = .*$", "Creator = Modhack (d'après Modern, Ultrastar Deluxe Team)", t, count=1, flags=re.M)
+    # accent buttons follow the colour chosen in UltraStar (ColorDark): deep in Carbon, and the
+    # buttons not selected are neutral grey (exact grey: no tint) instead of a dark tint
+    for line, carbon in ACCENT.items():
+        assert re.search(rf"^{re.escape(line)}$", t, re.M), line
+        t = re.sub(rf"^{re.escape(line)}$", carbon, t, flags=re.M)
     for name, rgb in COLORS.items():
         t, n = re.subn(rf"^{name} = .*$", f"{name} = {rgb[0]} {rgb[1]} {rgb[2]}", t, count=1, flags=re.M)
         assert n == 1, name

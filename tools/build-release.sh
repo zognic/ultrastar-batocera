@@ -28,7 +28,8 @@ grep -q "$(md5 -q "syncer/USDB Syncer.sh.keys" 2>/dev/null || md5sum < "syncer/U
 # Carbon is generated from Neon (tools/make_carbon.py): same layout and same set of files
 python3 - <<'PY' || { echo "the Carbon theme is out of date: run python3 tools/make_carbon.py" >&2; exit 1; }
 import os, re, sys
-strip = lambda t: [l for l in t.splitlines() if not re.match(r"(Name|DefaultSkin|Creator|Neon\w+) = ", l)]
+strip = lambda t: [l for l in t.splitlines()
+                   if not re.match(r"(Name|DefaultSkin|Creator|Neon\w+|S?B?G?D?Int|S?B?G?DColor) = ", l)]
 n, c = (open(f"theme/themes/{x}.ini", encoding="utf-8").read() for x in ("Neon", "Carbon"))
 files = lambda d, skin: sorted(f for f in os.listdir(f"theme/themes/{d}") if f != skin)
 sys.exit(strip(n) != strip(c) or files("Neon", "Nuit.ini") != files("Carbon", "Fibre.ini"))

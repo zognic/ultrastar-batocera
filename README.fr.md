@@ -188,7 +188,7 @@ Les libellés des options sont en anglais (GAME, SINGING, DISPLAY, SOUND, CONTRO
 |---|---|
 | **Jeu** (GAME) | base de scores, langue, difficulté, tri des chansons, présentation de la liste (liste, roulette, échiquier), regroupement par dossiers, affichage des scores, action après le choix d'une chanson, quitter sans confirmation (Q), vérification des chansons au démarrage |
 | **Chant** (SINGING) | délai du micro, seuil du micro (bruit de fond), amplification, effet des paroles, lignes de notes, bonus de phrase, score pendant le chant, barre de temps |
-| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Carbon, Modern, Deluxe), vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans |
+| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Carbon, Modern, Deluxe), couleur du thème, vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans |
 | **Son** (SOUND) | musique de fond et son volume, volume de l'aperçu, normalisation (ReplayGain) |
 | **Contrôles** (CONTROLS) | disposition de la manette (Xbox / Nintendo), manette dans UltraStar, souris |
 
@@ -281,7 +281,12 @@ Couleur conseillée pour le joueur 1 : **Violet** (écran « Mode chanter »), p
 
 Même disposition que Neon, dans l'esprit du thème **Carbon** d'EmulationStation : fonds en fibre de carbone
 sombre, accent rouge profond, texte gris clair, logo argenté. Choisissez-le dans les options du système Karaoké :
-**DISPLAY → THEME → Carbon** (skin **Fibre**, couleur **Rouge**). Il est généré à partir de Neon par
+**DISPLAY → THEME → Carbon** (skin **Fibre**, couleur **Rouge**).
+
+Dans les deux thèmes, les boutons sélectionnés, la chanson sélectionnée et la barre du bas suivent la **couleur du
+thème** : *DISPLAY → THEME COLOR* dans les options du système, ou *Options → Thèmes → Couleur* dans UltraStar
+(bleu, vert, rose, rouge, violet, orange, jaune, marron, noir). Neon la garde vive, Carbon profonde, avec des
+boutons gris quand ils ne sont pas sélectionnés. Il est généré à partir de Neon par
 `tools/make_carbon.py` : rien n'est repris du thème d'EmulationStation, la trame et les fonds sont dessinés par le
 script.
 

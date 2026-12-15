@@ -67,6 +67,22 @@ mapped_keys = {"usdx_showscores": ("Game", "ShowScores"), "usdx_onsongclick": ("
 themes = {"neon": ("Neon", "Nuit", "Violet"), "carbon": ("Carbon", "Fibre", "Red"),
           "modern": ("Modern", "Blue", None), "deluxe": ("Deluxe", "Blue", None)}
 
+def current_theme():
+    try:
+        with open(INI, encoding="utf-8", errors="replace") as f:
+            sec = None
+            for l in f:
+                l = l.strip()
+                if l.startswith("["):
+                    sec = l
+                elif sec == "[Themes]" and l.split("=", 1)[0] == "Theme":
+                    return l.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return ""
+
+COLORS = {"Blue", "Green", "Pink", "Red", "Violet", "Orange", "Yellow", "Brown", "Black"}
+
 changes = []
 for k, v in opts.items():
     if v in ALLOWED_AUTO and k != "usdx_resolution":
@@ -80,8 +96,11 @@ for k, v in opts.items():
         if v in ("neon", "carbon") and not os.path.exists(os.path.join(CFG, "themes", theme + ".ini")):
             continue
         changes += [("Themes", "Theme", theme), ("Themes", "Skin", skin)]
-        if color:
+        # the theme's colour only when the theme changes: a colour chosen afterwards in UltraStar is kept
+        if color and current_theme() != theme and opts.get("usdx_color", "") not in COLORS:
             changes.append(("Themes", "Color", color))
+    elif k == "usdx_color" and v in COLORS:
+        changes.append(("Themes", "Color", v))
     elif k == "usdx_resolution" and v:
         res = v
         if v in ALLOWED_AUTO:

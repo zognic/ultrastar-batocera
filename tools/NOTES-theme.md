@@ -19,6 +19,11 @@ Lessons learned:
 - Type=Colorized with Color=White keeps grey levels only: a saturated pixel would turn red (hue 0).
   A saturated red, on the other hand, takes the team colour ([party]Joker.png).
 - The tournament winner's name is written in Bronze on [tournament]winner.png: keep the plate dark.
+- Accent = ColorDark (the colour chosen in Options > Themes > Color, system colours in UThemes.pas
+  GetSystemColor) times Int / DInt / SBGInt / SBGDInt (brightness multipliers, also for Transparent
+  buttons). Neon: Int 0.85, DInt 0.25 (dark tint). Carbon: Int 0.62, DColor = Gray (exact grey) with
+  DInt 0.36 (neutral grey). Type=Colorized only takes the hue: used for [SongListSelectSong] and the
+  bottom bars (DefaultBar1/2). An exact grey colour turns a Colorized texture into grey levels.
 - fonts.ini is shared by all themes and UltraStar does not check the Font index of a theme: a theme
   that uses a font missing from fonts.ini crashes. Carbon keeps Inter (Font = 0).
 - Help-bar icons are 32x30 boxes (1.42 on screen): gamepad buttons are pills (L1, R1, SELECT),

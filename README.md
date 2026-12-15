@@ -179,7 +179,7 @@ An option left on **Auto** is not changed: the value set inside the game is kept
 |---|---|
 | **Game** | score database, language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song, quit without confirmation (Q), check songs at startup |
 | **Singing** | microphone delay, microphone threshold (background noise), boost, lyrics effect, note lines, line bonus, score while singing, time bar |
-| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Carbon, Modern, Deluxe), videos, video preview, video size, visualization, screen fade |
+| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Carbon, Modern, Deluxe), theme colour, videos, video preview, video size, visualization, screen fade |
 | **Sound** | background music and its volume, preview volume, ReplayGain |
 | **Controls** | gamepad layout (Xbox / Nintendo), gamepad in UltraStar, mouse |
 
@@ -268,7 +268,12 @@ Suggested colour for player 1: **Violet** (player screen), so notes and gauges m
 
 Same layout as Neon, in the spirit of EmulationStation's **Carbon** theme: dark carbon-fibre backgrounds, deep
 red accent, light grey text, silver logo. Choose it in the Karaoké system options: **DISPLAY → THEME → Carbon**
-(skin **Fibre**, colour **Red**). It is generated from Neon by `tools/make_carbon.py`: nothing is taken from
+(skin **Fibre**, colour **Red**).
+
+In both themes, the selected buttons, the selected song and the bar at the bottom of the screen follow the
+**theme colour**: *DISPLAY → THEME COLOR* in the system options, or *Options → Themes → Color* in UltraStar
+(blue, green, pink, red, violet, orange, yellow, brown, black). Neon keeps it bright, Carbon deep, with grey
+buttons when not selected. It is generated from Neon by `tools/make_carbon.py`: nothing is taken from
 EmulationStation's theme, the fibre pattern and the backgrounds are drawn by the script.
 
 What the themes cannot change (it is in UltraStar's code): team colours, reflections in the player carousel,
