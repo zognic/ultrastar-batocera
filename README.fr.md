@@ -290,7 +290,7 @@ qu'une release plus récente existe. Pour l'installer :
 ```
 
 Le service, les fichiers EmulationStation, le lanceur et le thème viennent alors de la même release : ils vont
-toujours ensemble. L'ancien thème est sauvegardé dans `configs/ultrastar/backups/`, l'ancien service en
+toujours ensemble. L'ancien thème est sauvegardé dans `configs/ultrastar/backups/` (seulement s'il change), l'ancien service en
 `configs/ultrastar/backups/ultrastar.service.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés.
 
 L'AppImage d'UltraStar et USDB Syncer (s'il est activé) sont des programmes d'autres projets : le service installe leur dernière
@@ -311,7 +311,7 @@ Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `ka
 | `/userdata/system/services/ultrastar update` | cherche une nouvelle AppImage d'UltraStar et un nouvel USDB Syncer tout de suite |
 | `/userdata/system/services/ultrastar example` | installe la chanson d'exemple (domaine public) |
 | `/userdata/system/services/ultrastar syncer` | installe / répare USDB Syncer tout de suite, s'il est activé (programme, deno, entrée, add-ons) |
-| `/userdata/system/services/ultrastar theme` | réinstalle le thème Neon (l'actuel est sauvegardé) |
+| `/userdata/system/services/ultrastar theme` | réinstalle le thème Neon (l'actuel est sauvegardé s'il diffère) |
 
 ## Fichiers installés
 
@@ -376,6 +376,9 @@ USDB Syncer n'existe sous Linux qu'en x86_64.
 - [`tools/NOTES-theme.md`](tools/NOTES-theme.md) : règles apprises en construisant le thème (16/9, types de textures,
   pièges qui font planter UltraStar).
 - `tools/make_bg.py`, `tools/make_tex.py` : génération des fonds et des premières textures (Python + Pillow).
+- `tools/make_icons.py` : redessine les icônes dans un même style au trait (touches de la barre d'aide, badges des
+  chansons, pochette et avatar par défaut, écran de pause, trophée du mode fête). Usage :
+  `python3 tools/make_icons.py theme/themes/Neon`.
 
 ## Licences
 

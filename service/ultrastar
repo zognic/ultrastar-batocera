@@ -1,5 +1,5 @@
 #!/bin/bash
-# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.6.1
+# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.7.0
 # Repository: https://github.com/zognic/ultrastar-batocera
 #
 #   batocera-services enable ultrastar   -> run at every boot
@@ -31,7 +31,7 @@
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.6.1
+SERVICE_VERSION=v1.7.0
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -498,17 +498,37 @@ fetch_release() {
     return 1
 }
 
-# Neon theme from an extracted release; force=1 replaces the installed one (backed up first)
+# 0 if the installed Neon theme differs from the one in $1 (the gamepad help icons, which
+# apply-options.py swaps for the Nintendo layout, are not compared)
+theme_differs() {
+    local src=$1 f
+    cmp -s "$src/themes/Neon.ini" "$CFG/themes/Neon.ini" || return 0
+    for f in "$src/themes/Neon/"*; do
+        case "${f##*/}" in "[button]enter.png"|"[button]esc.png"|"[button]m.png") continue ;; esac
+        cmp -s "$f" "$CFG/themes/Neon/${f##*/}" || return 0
+    done
+    for f in "$CFG/themes/Neon/"*; do
+        [ -e "$src/themes/Neon/${f##*/}" ] || return 0
+    done
+    return 1
+}
+
+# Neon theme from an extracted release; force=1 replaces the installed one (backed up first,
+# only when it differs: an identical theme is neither backed up nor copied again)
 install_theme_from() {
-    local src=$1 force=$2 bk
+    local src=$1 force=$2 bk same=0
     [ -e "$CFG/themes/Neon.ini" ] && [ "$force" != 1 ] && return 1
     if [ -e "$CFG/themes/Neon.ini" ]; then
-        bk="$CFG/backups/theme-neon-$(date +%Y%m%d-%H%M%S)"
-        mkdir -p "$bk" && cp -a "$CFG/themes/Neon.ini" "$CFG/themes/Neon" "$bk/" && log "previous theme backed up to $bk"
-        rm -rf "$CFG/themes/Neon"
+        if theme_differs "$src"; then
+            bk="$CFG/backups/theme-neon-$(date +%Y%m%d-%H%M%S)"
+            mkdir -p "$bk" && cp -a "$CFG/themes/Neon.ini" "$CFG/themes/Neon" "$bk/" && log "previous theme backed up to $bk"
+            rm -rf "$CFG/themes/Neon"
+        else
+            same=1
+        fi
     fi
     mkdir -p "$CFG/themes" "$CFG/fonts" "$CFG/media"
-    cp -a "$src/themes/Neon.ini" "$src/themes/Neon" "$CFG/themes/"
+    [ $same -eq 1 ] || cp -a "$src/themes/Neon.ini" "$src/themes/Neon" "$CFG/themes/"
     cp -an "$src/fonts/Inter" "$CFG/fonts/"
     cp -a "$src/media/." "$CFG/media/"
     # fonts.ini: Inter as the interface font + 16:9 compensation (Stretch=0.75)
@@ -516,7 +536,8 @@ install_theme_from() {
         [ -e "$CFG/fonts/fonts.ini" ] && cp -a "$CFG/fonts/fonts.ini" "$CFG/fonts/fonts.ini.before-neon"
         cp -a "$src/fonts/fonts.ini" "$CFG/fonts/fonts.ini"
     fi
-    log "Neon theme installed ($(cat "$src/VERSION"))"
+    if [ $same -eq 1 ]; then log "Neon theme up to date ($(cat "$src/VERSION"))"
+    else log "Neon theme installed ($(cat "$src/VERSION"))"; fi
     return 0
 }
 

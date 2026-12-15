@@ -277,7 +277,7 @@ is available. Install it with:
 ```
 
 This installs the service, the EmulationStation files, the launcher and the theme from the same release, so they
-always match. The previous theme is backed up in `configs/ultrastar/backups/`, the previous service as
+always match. The previous theme is backed up in `configs/ultrastar/backups/` (only when it changes), the previous service as
 `configs/ultrastar/backups/ultrastar.service.bak`. Your `config.ini`, `UltraStar Deluxe.sh.keys` and `gamelist.xml` are kept.
 
 The UltraStar AppImage and USDB Syncer (if turned on) are programs from other projects: the service installs their
@@ -297,7 +297,7 @@ To install new releases automatically at boot instead, add `karaoke.autoupdate=1
 | `/userdata/system/services/ultrastar update` | look for a new UltraStar AppImage and USDB Syncer now |
 | `/userdata/system/services/ultrastar example` | install the example song (public domain) |
 | `/userdata/system/services/ultrastar syncer` | install / repair USDB Syncer now, if turned on (program, deno, entry, add-ons) |
-| `/userdata/system/services/ultrastar theme` | reinstall the Neon theme (the current one is backed up) |
+| `/userdata/system/services/ultrastar theme` | reinstall the Neon theme (the current one is backed up if it differs) |
 
 ## Installed files
 
@@ -361,6 +361,8 @@ USDB Syncer only has an x86_64 Linux build.
 - [`tools/NOTES-theme.md`](tools/NOTES-theme.md): what was learned while building the theme (16:9, texture types,
   settings that crash UltraStar).
 - `tools/make_bg.py`, `tools/make_tex.py`: generate the backgrounds and the first textures (Python + Pillow).
+- `tools/make_icons.py`: redraws the icons in one flat line style (help-bar keys, song badges, default cover
+  and avatar, pause screen, party trophy). Usage: `python3 tools/make_icons.py theme/themes/Neon`.
 
 The service, its log messages and the EmulationStation options are in English.
 
