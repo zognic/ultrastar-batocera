@@ -166,8 +166,10 @@ il n'y a que ce dossier. Les réglages et la base d'une installation précédent
 `~/.local/share/usdb_syncer`) y sont déplacés une fois.
 
 Comment ça marche sur Batocera : trois petits add-ons (dans `data/usdb_syncer/addons/`, venant de
-[`syncer/addons`](syncer/addons)) apportent le trousseau en mémoire, la fenêtre plein écran et la protection des
-chansons. La version Linux d'USDB Syncer n'inclut pas **deno**, le moteur JavaScript dont
+[`syncer/addons`](syncer/addons)) apportent le trousseau en mémoire, la fenêtre adaptée à la télé et la protection
+des chansons. La fenêtre s'ouvre agrandie, dans la police Inter des thèmes UltraStar, avec des lignes plus hautes. Au
+premier lancement, USDB Syncer prend aussi son propre thème sombre, dans la couleur du thème UltraStar, avec une
+colonne ID étroite ; ce qui est changé ensuite dans **View** est gardé. La version Linux d'USDB Syncer n'inclut pas **deno**, le moteur JavaScript dont
 yt-dlp a besoin pour YouTube : le service installe la version avec laquelle USDB Syncer est construit dans
 `/userdata/system/usdb_syncer/bin/`.
 
