@@ -188,7 +188,7 @@ Les libellés des options sont en anglais (GAME, SINGING, DISPLAY, SOUND, CONTRO
 |---|---|
 | **Jeu** (GAME) | base de scores, langue, difficulté, tri des chansons, présentation de la liste (liste, roulette, échiquier), regroupement par dossiers, affichage des scores, action après le choix d'une chanson, quitter sans confirmation (Q), vérification des chansons au démarrage |
 | **Chant** (SINGING) | délai du micro, seuil du micro (bruit de fond), amplification, effet des paroles, lignes de notes, bonus de phrase, score pendant le chant, barre de temps |
-| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Modern, Deluxe), vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans |
+| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Carbon, Modern, Deluxe), vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans |
 | **Son** (SOUND) | musique de fond et son volume, volume de l'aperçu, normalisation (ReplayGain) |
 | **Contrôles** (CONTROLS) | disposition de la manette (Xbox / Nintendo), manette dans UltraStar, souris |
 
@@ -277,7 +277,15 @@ Thème basé sur *Modern* (le thème par défaut d'UltraStar), skin **Nuit** :
 
 Couleur conseillée pour le joueur 1 : **Violet** (écran « Mode chanter »), pour accorder notes et jauges au thème.
 
-Ce que le thème ne peut pas changer (c'est dans le code d'UltraStar) : couleurs des équipes, reflets du carrousel
+### Le thème Carbon
+
+Même disposition que Neon, dans l'esprit du thème **Carbon** d'EmulationStation : fonds en fibre de carbone
+sombre, accent rouge profond, texte gris clair, logo argenté. Choisissez-le dans les options du système Karaoké :
+**DISPLAY → THEME → Carbon** (skin **Fibre**, couleur **Rouge**). Il est généré à partir de Neon par
+`tools/make_carbon.py` : rien n'est repris du thème d'EmulationStation, la trame et les fonds sont dessinés par le
+script.
+
+Ce que les thèmes ne peuvent pas changer (c'est dans le code d'UltraStar) : couleurs des équipes, reflets du carrousel
 des joueurs, indicateur de début de ligne des paroles (cyan en solo), descriptions des modes Fête (en anglais).
 
 ## Mises à jour
@@ -311,7 +319,7 @@ Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `ka
 | `/userdata/system/services/ultrastar update` | cherche une nouvelle AppImage d'UltraStar et un nouvel USDB Syncer tout de suite |
 | `/userdata/system/services/ultrastar example` | installe la chanson d'exemple (domaine public) |
 | `/userdata/system/services/ultrastar syncer` | installe / répare USDB Syncer tout de suite, s'il est activé (programme, deno, entrée, add-ons) |
-| `/userdata/system/services/ultrastar theme` | réinstalle le thème Neon (l'actuel est sauvegardé s'il diffère) |
+| `/userdata/system/services/ultrastar theme` | réinstalle les thèmes Neon et Carbon (les actuels sont sauvegardés s'ils diffèrent) |
 
 ## Fichiers installés
 
@@ -365,7 +373,7 @@ USDB Syncer n'existe sous Linux qu'en x86_64.
   `UltraStar Deluxe.sh`, son fichier pad2key `.keys` et `gamelist.xml`.
 - [`syncer/`](syncer) : intégration d'USDB Syncer — `launch.sh`, l'entrée `USDB Syncer.sh` et son fichier `.keys`,
   `gamelist-entry.xml` (ajouté à un `gamelist.xml` existant) et les `addons/`.
-- [`theme/`](theme) : le thème tel qu'il est installé (`themes/Neon.ini`, `themes/Neon/`, `fonts/`, `media/`).
+- [`theme/`](theme) : le thème tel qu'il est installé (`themes/Neon.ini`, `themes/Neon/`, `themes/Carbon.ini`, `themes/Carbon/`, `fonts/`, `media/`).
 - [`tools/build-release.sh`](tools/build-release.sh) `vX.Y.Z` : fabrique les fichiers de release dans `dist/`
   (`ultrastar-batocera.tar.gz`, `ultrastar-standalone`, et `ultrastar-neon-theme.tar.gz` pour les services v1.0.x).
   `SERVICE_VERSION` dans le service doit correspondre.
@@ -382,7 +390,9 @@ USDB Syncer n'existe sous Linux qu'en x86_64.
 
 ## Licences
 
-- Service, thème et outils : **GPL-2.0**, comme UltraStar Deluxe. Le thème Neon est dérivé du thème *Modern*
+- `tools/make_carbon.py` : génère le thème Carbon à partir de Neon (à relancer après toute modification de Neon ;
+  la construction de la release refuse un Carbon pas à jour).
+- Service, thème et outils : **GPL-2.0**, comme UltraStar Deluxe. Les thèmes Neon et Carbon sont dérivés du thème *Modern*
   d'UltraStar Deluxe (voir [LICENSE](LICENSE)).
 - Police Inter : SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).
 - Add-ons d'USDB Syncer (`syncer/addons`) : GPL-3.0-or-later, comme USDB Syncer qu'ils complètent. USDB Syncer et

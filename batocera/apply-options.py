@@ -63,7 +63,9 @@ mapped_keys = {"usdx_showscores": ("Game", "ShowScores"), "usdx_onsongclick": ("
                "usdx_moviesize": ("Graphics", "MovieSize"),
                # UltraStar's AskbeforeDel: confirmation before quitting (and before stopping a song with Q)
                "usdx_quit_confirm": ("Advanced", "AskbeforeDel")}
-themes = {"neon": ("Neon", "Nuit"), "modern": ("Modern", "Blue"), "deluxe": ("Deluxe", "Blue")}
+# theme, skin, colour scheme (None: leave the colour as it is)
+themes = {"neon": ("Neon", "Nuit", "Violet"), "carbon": ("Carbon", "Fibre", "Red"),
+          "modern": ("Modern", "Blue", None), "deluxe": ("Deluxe", "Blue", None)}
 
 changes = []
 for k, v in opts.items():
@@ -74,9 +76,12 @@ for k, v in opts.items():
     elif k in mapped and v in mapped[k]:
         changes.append((*mapped_keys[k], mapped[k][v]))
     elif k == "usdx_theme" and v in themes:
-        if v == "neon" and not os.path.exists(os.path.join(CFG, "themes", "Neon.ini")):
+        theme, skin, color = themes[v]
+        if v in ("neon", "carbon") and not os.path.exists(os.path.join(CFG, "themes", theme + ".ini")):
             continue
-        changes += [("Themes", "Theme", themes[v][0]), ("Themes", "Skin", themes[v][1])]
+        changes += [("Themes", "Theme", theme), ("Themes", "Skin", skin)]
+        if color:
+            changes.append(("Themes", "Color", color))
     elif k == "usdx_resolution" and v:
         res = v
         if v in ALLOWED_AUTO:
@@ -132,9 +137,13 @@ print("USDX_ARGS=(" + " ".join(shlex.quote(a) for a in args) + ")")
 
 # --- gamepad layout
 layout = opts.get("usdx_pad_layout", "xbox")
-theme_dir = os.path.join(CFG, "themes", "Neon")
+theme_dirs = [os.path.join(CFG, "themes", t) for t in ("Neon", "Carbon")]
 # help icons: confirm (A), back (B) and song menu (Y, which UltraStar maps to the M key)
 def set_icons(confirm, back, menu):
+    for theme_dir in theme_dirs:
+        set_theme_icons(theme_dir, confirm, back, menu)
+
+def set_theme_icons(theme_dir, confirm, back, menu):
     for name, side in (("enter", confirm), ("esc", back), ("m", menu)):
         src = os.path.join(theme_dir, f"[button]dot.{side}.png")
         dst = os.path.join(theme_dir, f"[button]{name}.png")

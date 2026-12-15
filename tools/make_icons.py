@@ -238,15 +238,18 @@ def note(c, cx, cy, s, width):
             (cx + 38 * s + width / 2, cy - 22 * s), (cx - 10 * s - width / 2, cy - 14 * s)])
 
 
-def cover():
+def cover(top=(88, 40, 160, 255), bottom=(176, 38, 120, 255), glow_rgba=(255, 120, 230, 120), base=None):
     # songs without a cover: covers are shown square on screen
     size = 400
     c = Canvas(100, 100, scale=size / 100)
-    base = gradient(c.img.size, (88, 40, 160, 255), (176, 38, 120, 255))
+    if base is None:
+        base = gradient(c.img.size, top, bottom)
+    else:
+        base = base.convert("RGBA").resize(c.img.size)
     glow = Image.new("RGBA", c.img.size, (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
     k = c.k
-    gd.ellipse((20 * k, 14 * k, 84 * k, 78 * k), fill=(255, 120, 230, 120))
+    gd.ellipse((20 * k, 14 * k, 84 * k, 78 * k), fill=glow_rgba)
     base.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14 * k)))
     c.img = base
     c.d = ImageDraw.Draw(c.img)

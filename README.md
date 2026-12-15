@@ -179,7 +179,7 @@ An option left on **Auto** is not changed: the value set inside the game is kept
 |---|---|
 | **Game** | score database, language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song, quit without confirmation (Q), check songs at startup |
 | **Singing** | microphone delay, microphone threshold (background noise), boost, lyrics effect, note lines, line bonus, score while singing, time bar |
-| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Modern, Deluxe), videos, video preview, video size, visualization, screen fade |
+| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Carbon, Modern, Deluxe), videos, video preview, video size, visualization, screen fade |
 | **Sound** | background music and its volume, preview volume, ReplayGain |
 | **Controls** | gamepad layout (Xbox / Nintendo), gamepad in UltraStar, mouse |
 
@@ -264,7 +264,14 @@ Based on *Modern* (UltraStar's default theme), skin **Nuit**:
 
 Suggested colour for player 1: **Violet** (player screen), so notes and gauges match the theme.
 
-What the theme cannot change (it is in UltraStar's code): team colours, reflections in the player carousel,
+### The Carbon theme
+
+Same layout as Neon, in the spirit of EmulationStation's **Carbon** theme: dark carbon-fibre backgrounds, deep
+red accent, light grey text, silver logo. Choose it in the Karaoké system options: **DISPLAY → THEME → Carbon**
+(skin **Fibre**, colour **Red**). It is generated from Neon by `tools/make_carbon.py`: nothing is taken from
+EmulationStation's theme, the fibre pattern and the backgrounds are drawn by the script.
+
+What the themes cannot change (it is in UltraStar's code): team colours, reflections in the player carousel,
 the line-start marker next to the lyrics (cyan in solo), the party mode descriptions.
 
 ## Updates
@@ -297,7 +304,7 @@ To install new releases automatically at boot instead, add `karaoke.autoupdate=1
 | `/userdata/system/services/ultrastar update` | look for a new UltraStar AppImage and USDB Syncer now |
 | `/userdata/system/services/ultrastar example` | install the example song (public domain) |
 | `/userdata/system/services/ultrastar syncer` | install / repair USDB Syncer now, if turned on (program, deno, entry, add-ons) |
-| `/userdata/system/services/ultrastar theme` | reinstall the Neon theme (the current one is backed up if it differs) |
+| `/userdata/system/services/ultrastar theme` | reinstall the Neon and Carbon themes (the current ones are backed up if they differ) |
 
 ## Installed files
 
@@ -350,7 +357,7 @@ USDB Syncer only has an x86_64 Linux build.
   `UltraStar Deluxe.sh` entry, its pad2key `.keys` file and `gamelist.xml`.
 - [`syncer/`](syncer): USDB Syncer integration — `launch.sh`, the `USDB Syncer.sh` entry and its `.keys` file,
   `gamelist-entry.xml` (added to an existing `gamelist.xml`) and the `addons/`.
-- [`theme/`](theme): the theme as installed (`themes/Neon.ini`, `themes/Neon/`, `fonts/`, `media/`).
+- [`theme/`](theme): the theme as installed (`themes/Neon.ini`, `themes/Neon/`, `themes/Carbon.ini`, `themes/Carbon/`, `fonts/`, `media/`).
 - [`tools/build-release.sh`](tools/build-release.sh) `vX.Y.Z`: builds the release files in `dist/`
   (`ultrastar-batocera.tar.gz`, `ultrastar-standalone`, and `ultrastar-neon-theme.tar.gz` for v1.0.x services).
   `SERVICE_VERSION` in the service must match.
@@ -363,13 +370,15 @@ USDB Syncer only has an x86_64 Linux build.
 - `tools/make_bg.py`, `tools/make_tex.py`: generate the backgrounds and the first textures (Python + Pillow).
 - `tools/make_icons.py`: redraws the icons in one flat line style (help-bar keys, song badges, default cover
   and avatar, pause screen, party trophy). Usage: `python3 tools/make_icons.py theme/themes/Neon`.
+- `tools/make_carbon.py`: generates the Carbon theme from Neon (rerun it after any change to Neon; the release
+  build refuses an out-of-date Carbon).
 
 The service, its log messages and the EmulationStation options are in English.
 
 ## Licences
 
-- Service, theme and tools: **GPL-2.0**, like UltraStar Deluxe. The Neon theme is derived from UltraStar Deluxe's
-  *Modern* theme (see [LICENSE](LICENSE)).
+- Service, theme and tools: **GPL-2.0**, like UltraStar Deluxe. The Neon and Carbon themes are derived from UltraStar
+  Deluxe's *Modern* theme (see [LICENSE](LICENSE)).
 - Inter font: SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).
 - USDB Syncer add-ons (`syncer/addons`): GPL-3.0-or-later, like USDB Syncer, which they extend. USDB Syncer and deno
   are not redistributed here: the service downloads them from their official GitHub releases.

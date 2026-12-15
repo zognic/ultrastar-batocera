@@ -19,6 +19,8 @@ Lessons learned:
 - Type=Colorized with Color=White keeps grey levels only: a saturated pixel would turn red (hue 0).
   A saturated red, on the other hand, takes the team colour ([party]Joker.png).
 - The tournament winner's name is written in Bronze on [tournament]winner.png: keep the plate dark.
+- fonts.ini is shared by all themes and UltraStar does not check the Font index of a theme: a theme
+  that uses a font missing from fonts.ini crashes. Carbon keeps Inter (Font = 0).
 - Help-bar icons are 32x30 boxes (1.42 on screen): gamepad buttons are pills (L1, R1, SELECT),
   keyboard keys are rounded squares ([button]c, j, 13, az, ins, del).
 - Unused copies of the Modern skin (blue/fall/summer/winter backgrounds, ribbon.mov) were removed
@@ -29,5 +31,7 @@ Tools in this folder:
 - make_bg.py : 1920x1080 backgrounds (night gradient, neon glows, vignette, grain). Usage: python3 make_bg.py <folder>.
 - make_tex.py : first textures (buttons, bars). Several were later redrawn at screen aspect:
   the files in theme/themes/Neon/ are the reference.
+- make_carbon.py : Carbon theme generated from Neon (colours in Carbon.ini, skin Fibre.ini, purple
+  textures recoloured, backgrounds / logo / cover redrawn). Rerun after any change to Neon.
 - make_icons.py : icons in one flat line style, drawn at screen aspect (keys, song badges, default
   cover and avatar, pause screen, joker, trophy, winner plate). Usage: python3 make_icons.py <folder>.
