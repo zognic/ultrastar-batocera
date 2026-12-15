@@ -679,12 +679,17 @@ do_install() {
     rm -rf "$tmp"; return $rc
 }
 
-# At boot: first installation, or just report a new release
+# At boot: first installation; the release of this service when the service was updated (pacman,
+# content downloader); otherwise just report a new release
 check_release() {
     local cur tag url
     cur=$(installed_version)
     if [ -z "$cur" ]; then do_install 0; return; fi
     read -r tag url < <(latest_release)
+    # the service was updated without its files: install them (never an older release than the service)
+    if is_newer "$SERVICE_VERSION" "$cur" && { has_payload || { [ -n "$tag" ] && ! is_newer "$SERVICE_VERSION" "$tag"; }; }; then
+        log "service $SERVICE_VERSION with the files of $cur: installing the release"; do_install 1; return
+    fi
     [ -n "$tag" ] || return
     if is_newer "$tag" "$cur"; then
         if [ "$(batocera-settings-get karaoke.autoupdate 2>/dev/null)" = "1" ]; then
