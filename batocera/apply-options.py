@@ -57,9 +57,12 @@ mapped = {
     "usdx_showscores": {"On": "On", "WhenExists": "When exists", "Off": "Off"},
     "usdx_onsongclick": {"Sing": "Sing", "SelectPlayers": "Select Players", "OpenMenu": "Open Menu"},
     "usdx_moviesize": {"full_bg": "Full [BG+Vid]", "full_vid": "Full [Vid]", "half": "Half"},
+    "usdx_quit_confirm": {"ask": "On", "quit": "Off"},
 }
 mapped_keys = {"usdx_showscores": ("Game", "ShowScores"), "usdx_onsongclick": ("Advanced", "OnSongClick"),
-               "usdx_moviesize": ("Graphics", "MovieSize")}
+               "usdx_moviesize": ("Graphics", "MovieSize"),
+               # UltraStar's AskbeforeDel: confirmation before quitting (and before stopping a song with Q)
+               "usdx_quit_confirm": ("Advanced", "AskbeforeDel")}
 themes = {"neon": ("Neon", "Nuit"), "modern": ("Modern", "Blue"), "deluxe": ("Deluxe", "Blue")}
 
 changes = []

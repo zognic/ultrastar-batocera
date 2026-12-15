@@ -177,7 +177,7 @@ An option left on **Auto** is not changed: the value set inside the game is kept
 
 | Menu | Options |
 |---|---|
-| **Game** | score database, language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song, check songs at startup |
+| **Game** | score database, language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song, quit without confirmation (Q), check songs at startup |
 | **Singing** | microphone delay, microphone threshold (background noise), boost, lyrics effect, note lines, line bonus, score while singing, time bar |
 | **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Modern, Deluxe), videos, video preview, video size, visualization, screen fade |
 | **Sound** | background music and its volume, preview volume, ReplayGain |
