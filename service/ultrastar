@@ -31,7 +31,7 @@
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.10.0
+SERVICE_VERSION=v1.10.1
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -332,8 +332,9 @@ EOF
     esac
 }
 
-# Updates the UltraStar Deluxe entry of gamelist.xml: its description only if it is one this
-# repository shipped earlier (an edited one is kept); developer, genre and players only if missing.
+# Updates the UltraStar Deluxe entry of gamelist.xml: adds it if missing; its description only if it is
+# one this repository shipped earlier (an edited one is kept); image, marquee, developer, genre and
+# players only if missing.
 # A backup is made first. Done at boot, before EmulationStation reads the gamelists.
 usdx_gamelist() {
     local gl="$ROMS/gamelist.xml" rc
@@ -348,8 +349,19 @@ ET.fromstring(text.encode("utf-8"))
 ref = ET.fromstring(open(shipped, encoding="utf-8").read().encode("utf-8")).find("game")
 games = list(re.finditer(r"([ \t]*)<game>(.*?)</game>", text, re.S))
 block = next((m for m in games if re.search(r"<path>\s*\./UltraStar Deluxe\.sh\s*</path>", m.group(2))), None)
-if block is None:
-    sys.exit(1)
+if block is None:                            # no UltraStar entry: add the shipped one
+    end = text.rfind("</gameList>")
+    if end < 0:
+        sys.exit(2)
+    entry = ET.tostring(ref, encoding="unicode").strip()
+    out = text[:end] + "\t" + entry + "\n" + text[end:]       # the shipped entry is already indented
+    ET.fromstring(out.encode("utf-8"))
+    os.makedirs(os.path.dirname(backup), exist_ok=True)
+    shutil.copy2(gl, backup)
+    with open(gl + ".tmp", "w", encoding="utf-8") as f:
+        f.write(out)
+    os.replace(gl + ".tmp", gl)
+    sys.exit(0)                              # EmulationStation reads the new entry when it reloads its lists
 body, ind = block.group(2), block.group(1) + "\t"
 new = body
 d = re.search(r"<desc>(.*?)</desc>", body, re.S)
@@ -358,7 +370,7 @@ if d is None:
     new = re.sub(r"(</name>[^\n]*\n)", lambda m: m.group(1) + ind + want + "\n", new, count=1)
 elif ET.fromstring(d.group(0)).text in OLD:
     new = new.replace(d.group(0), want, 1)
-for tag in ("developer", "genre", "players"):
+for tag in ("image", "marquee", "developer", "genre", "players"):
     if f"<{tag}>" not in new and ref.find(tag) is not None:
         new = new.rstrip() + "\n" + ind + ET.tostring(ref.find(tag), encoding="unicode").strip() + "\n" + block.group(1)
 if new == body:
