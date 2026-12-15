@@ -9,8 +9,9 @@ It follows UltraStar (and everything it starts) and quits with it.
 UltraStar does not tell anyone what it plays, so this program watches the files it
 has open: when the audio file of a song is opened from its start, the song is being
 sung (a preview in the song list starts further in and is ignored). The lyrics come
-from the song's .TXT; the time comes from the clock, and is corrected with how far
-UltraStar has read the audio file (pause, skipped intro).
+from the song's .TXT; the time comes from the sound itself: what UltraStar plays is
+listened to and matched against the song's audio file (AudioSync), to ~10 ms. Without
+sound to match (silence, pause), how far UltraStar has read the file keeps it close.
 
 Frames go to the DMD server (dmdserver, or the DMD simulator) on its overlay layer:
 when the song ends the connection is closed and the previous picture comes back.
@@ -410,7 +411,140 @@ class TxtWatch:
             return False
 
 
-def follow(root: int, offset: float):
+class AudioSync:
+    """Finds where UltraStar is in the song by listening to what it plays.
+
+    The song's audio file is decoded once (8 kHz mono); the sound sent to the speakers is
+    listened to (monitor of the default output, never saved); every ~1.5 s the last 3 s
+    heard are matched against the file on their note onsets. A match gives the song
+    position of the moment heard, to about 10 ms.
+    """
+    RATE, HOP, WIN = 8000, 40, 256          # 5 ms frames
+    LISTEN = 3.0                            # seconds matched
+
+    def __init__(self, audio: Path):
+        import threading
+        self.audio = audio
+        self.ref = None                     # onset envelope of the song
+        self.result = None                  # (monotonic time, song position, score)
+        self.expected = None                # callable: song position now (for a narrow search)
+        self.buf, self.buf_end = [], 0.0    # last samples heard, time of the last one
+        self.proc = None
+        self.stop_flag = False
+        self.lock = threading.Lock()
+        threading.Thread(target=self._run, daemon=True).start()
+
+    # ---- signal
+    @classmethod
+    def envelope(cls, x):
+        import numpy as np
+        n = (len(x) - cls.WIN) // cls.HOP
+        if n <= 2:
+            return None
+        idx = np.arange(cls.WIN)[None, :] + cls.HOP * np.arange(n)[:, None]
+        spec = np.abs(np.fft.rfft(x[idx] * np.hanning(cls.WIN), axis=1)) ** 2
+        edges = [1, 4, 8, 16, 32, 64, 129]                       # 6 bands, ~30 Hz to 4 kHz
+        bands = np.stack([spec[:, a:b].sum(axis=1) for a, b in zip(edges, edges[1:])], axis=1)
+        env = np.log1p(bands * 1e4)
+        onset = np.maximum(0.0, np.diff(env, axis=0))           # note attacks
+        onset -= onset.mean(axis=0)
+        onset /= onset.std(axis=0) + 1e-9
+        return onset.astype(np.float32)
+
+    @staticmethod
+    def match(cap, ref, lo, hi):
+        """Best start frame of cap inside ref[lo:hi+len(cap)]: (frame, score 0..1)."""
+        import numpy as np
+        lo, hi = max(0, lo), min(len(ref) - len(cap), hi)
+        if hi <= lo:
+            return None, 0.0
+        seg = ref[lo:hi + len(cap)]
+        score = sum(np.correlate(seg[:, b], cap[:, b], mode="valid") for b in range(cap.shape[1]))
+        # normalise by the energy of each window of the reference
+        e = sum(np.convolve(seg[:, b] ** 2, np.ones(len(cap)), mode="valid") for b in range(cap.shape[1]))
+        score = score / (np.sqrt(e * float((cap ** 2).sum())) + 1e-9)
+        k = int(np.argmax(score))
+        best = float(score[k])
+        far = np.concatenate([score[:max(0, k - 60)], score[k + 60:]])  # away from the peak (300 ms)
+        second = float(far.max()) if len(far) else 0.0
+        return lo + k, (best if best > 1.3 * second else 0.0)
+
+    # ---- threads
+    def _decode(self):
+        import numpy as np
+        out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(self.audio), "-ac", "1", "-ar", str(self.RATE),
+                              "-f", "f32le", "pipe:1"], capture_output=True, timeout=120).stdout
+        self.ref = self.envelope(np.frombuffer(out, dtype=np.float32))
+
+    def _listen(self):
+        import numpy as np
+        try:
+            sink = subprocess.run(["pactl", "get-default-sink"], capture_output=True, text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return
+        if not sink:
+            return
+        self.proc = subprocess.Popen(["parecord", "--raw", f"--device={sink}.monitor", f"--rate={self.RATE}",
+                                      "--channels=1", "--format=float32le", "--latency-msec=20"],
+                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        keep = int(self.RATE * (self.LISTEN + 1))
+        while not self.stop_flag:
+            data = self.proc.stdout.read(800)                    # 25 ms
+            if not data:
+                break
+            now = time.monotonic()
+            with self.lock:
+                self.buf.append(np.frombuffer(data, dtype=np.float32))
+                total = sum(len(b) for b in self.buf)
+                while total - len(self.buf[0]) > keep:
+                    total -= len(self.buf.pop(0))
+                self.buf_end = now
+
+    def _run(self):
+        import threading
+        import numpy as np
+        threading.Thread(target=self._listen, daemon=True).start()
+        try:
+            self._decode()
+        except (OSError, subprocess.SubprocessError, ValueError):
+            return
+        misses = 0
+        while not self.stop_flag and self.ref is not None:
+            time.sleep(1.5)
+            with self.lock:
+                if not self.buf:
+                    continue
+                x, t_end = np.concatenate(self.buf), self.buf_end
+            need = int(self.RATE * self.LISTEN)
+            if len(x) < need or float(np.abs(x[-need:]).max()) < 1e-3:      # silence: nothing to match
+                continue
+            cap = self.envelope(x[-need:])
+            if cap is None:
+                continue
+            fps = self.RATE / self.HOP
+            exp = self.expected() if self.expected else None
+            if exp is not None and misses % 4 != 3:             # near where we think we are
+                c = int((exp - self.LISTEN) * fps)
+                k, s = self.match(cap, self.ref, c - int(8 * fps), c + int(8 * fps))
+            else:                                               # anywhere in the song
+                k, s = self.match(cap, self.ref, 0, len(self.ref))
+            if k is None or s < 0.35:
+                misses += 1
+                continue
+            misses = 0
+            pos_end = (k * self.HOP + need) / self.RATE
+            self.result = (t_end, pos_end, s)
+
+    def close(self):
+        self.stop_flag = True
+        if self.proc:
+            try:
+                self.proc.terminate()
+            except OSError:
+                pass
+
+
+def follow(root: int, offset: float, listen: bool = True):
     """Watch UltraStar until it quits; show the lyrics while a song is sung.
 
     The song: the audio file UltraStar has open (a preview in the song list, or the song).
@@ -430,6 +564,8 @@ def follow(root: int, offset: float):
         if cand and key != cand["key"]:                 # audio file closed or another song
             if session:
                 log(f"end: {session['key'][2].parent.name}")
+                if session.get("sync"):
+                    session["sync"].close()
                 dmd.close()
                 session = None
             txtwatch.watch(None)
@@ -458,10 +594,29 @@ def follow(root: int, offset: float):
                 start = cand["opened"]
         if start is not None:
             song = cand["song"]
+            if session and session.get("sync"):
+                session["sync"].close()
             session = dict(key=cand["key"], song=song, start=start - song.start + offset,
                            size=cand["size"], dur=cand["dur"], lead=None, hist=[], begun=start,
                            end=max(ln.t1 for lines in song.tracks.values() for ln in lines) + 3)
             log(f"singing: {cand['key'][2].parent.name}{' (duet)' if song.duet else ''}")
+            if listen:
+                s = session
+                s["sync"] = AudioSync(cand["key"][2])
+                s["sync"].expected = lambda s=s: time.monotonic() - s["start"] + offset
+                s["synced_at"], s["sync_seen"] = 0.0, None
+        if session and session.get("sync") and session["sync"].result is not session["sync_seen"]:
+            res = session["sync_seen"] = session["sync"].result
+            t_heard, pos_heard, score = res
+            new_start = t_heard - pos_heard + offset          # the song position heard at t_heard
+            delta = session["start"] - new_start
+            if abs(delta) > 0.03:
+                session["start"] = new_start
+                if abs(delta) > 0.15:
+                    log(f"sound: {delta:+.2f} s (score {score:.2f})")
+            session["synced_at"] = now
+            session["lead"], session["begun"] = None, now     # measure the file reading again from here
+            session["hist"].clear()
         if session:
             pid, fd, _ = session["key"]
             pos = read_pos(pid, fd)
@@ -478,14 +633,18 @@ def follow(root: int, offset: float):
                         session["lead"] = lead
                 elif lead - session["lead"] > 12:                  # far ahead: the song was left and
                     log(f"left: {session['key'][2].parent.name}")   # the song list plays its preview
+                    if session.get("sync"):
+                        session["sync"].close()
                     dmd.close()
                     session = None
-                elif abs(lead - session["lead"]) > 1.5:            # paused (the file waited), or skipped
+                elif abs(lead - session["lead"]) > 1.5 and now - session.get("synced_at", 0) > 4:
                     session["start"] -= lead - session["lead"]       # 5 s with L2 / R2
                     log(f"resync {lead - session['lead']:+.1f} s")
                     hist.clear()
         if session and now - session["start"] > session["end"]:
             log(f"done: {session['key'][2].parent.name}")    # after the last line: the logo comes back
+            if session.get("sync"):
+                session["sync"].close()
             dmd.close()
             session = None
         if session:
@@ -502,6 +661,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pid", type=int, help="follow this UltraStar process")
     ap.add_argument("--offset", type=float, default=0.0, help="seconds to add to the lyrics time (+ = later)")
+    ap.add_argument("--no-listen", action="store_true", help="do not listen to the sound: timing only")
     ap.add_argument("--txt", help="test: play this .TXT on the DMD from --start")
     ap.add_argument("--start", type=float, default=0.0)
     ap.add_argument("--png", help="test: write frames to this folder instead of the DMD")
@@ -530,7 +690,7 @@ def main():
         log("no DMD server on port 6789: nothing to do")
         return
     try:
-        follow(a.pid, a.offset)
+        follow(a.pid, a.offset, listen=not a.no_listen)
     except KeyboardInterrupt:
         pass
 

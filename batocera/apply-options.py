@@ -161,6 +161,7 @@ try:
 except ValueError:
     offset = 0.0
 print(f"USDX_DMD_OFFSET={offset:g}")
+print("USDX_DMD_SYNC=" + ("timing" if opts.get("usdx_dmd_sync") == "timing" else "sound"))
 
 # --- gamepad layout
 layout = opts.get("usdx_pad_layout", "xbox")
