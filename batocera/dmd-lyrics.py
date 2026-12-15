@@ -203,8 +203,8 @@ def current_and_next(lines: list[Line], t):
     """The line to sing now (or the next one if none) and the one after."""
     for i, ln in enumerate(lines):
         nxt = lines[i + 1] if i + 1 < len(lines) else None
-        # a line stays until the next one is about to start
-        end = min(ln.t1 + 1.5, nxt.t0 - 0.3) if nxt else ln.t1 + 2.0
+        # a line stays until its last syllable is sung, then until the next one is about to start
+        end = max(ln.t1, min(ln.t1 + 1.5, nxt.t0 - 0.3)) if nxt else ln.t1 + 2.0
         if t < end:
             return ln, nxt, t < ln.t0 - 0.05
     return None, None, False
