@@ -190,7 +190,7 @@ Les libellés des options sont en anglais (GAME, SINGING, DISPLAY, SOUND, CONTRO
 |---|---|
 | **Jeu** (GAME) | base de scores, langue, difficulté, tri des chansons, présentation de la liste (liste, roulette, échiquier), regroupement par dossiers, affichage des scores, action après le choix d'une chanson, quitter sans confirmation (Q), vérification des chansons au démarrage |
 | **Chant** (SINGING) | délai du micro, seuil du micro (bruit de fond), amplification, effet des paroles, lignes de notes, bonus de phrase, score pendant le chant, barre de temps |
-| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Carbon, Modern, Deluxe), couleur du thème, vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans, paroles sur le DMD et leur délai |
+| **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Carbon, Modern, Deluxe), couleur du thème, vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans, paroles sur le DMD, leur synchronisation et leur délai |
 | **Son** (SOUND) | musique de fond et son volume, volume de l'aperçu, normalisation (ReplayGain) |
 | **Contrôles** (CONTROLS) | disposition de la manette (Xbox / Nintendo), manette dans UltraStar, souris |
 
@@ -275,11 +275,15 @@ de la chanson.
 1. Activer le serveur DMD : *Menu principal → Paramètres système → Services → DMD_REAL* (ou *DMD_SIMULATOR* pour
    essayer sans DMD).
 2. Activer *AFFICHAGE → DMD LYRICS* dans les options du système Karaoké (désactivé par défaut).
-3. Si les paroles arrivent trop tôt ou trop tard, régler *AFFICHAGE → DMD LYRICS DELAY*.
+3. *AFFICHAGE → DMD LYRICS SYNC* est sur *Auto* : les paroles suivent le son lui-même. Si elles semblent encore un
+   peu en avance à cause du retard du son de la télé, régler *AFFICHAGE → DMD LYRICS DELAY* (pas de 0,1 s).
 
 UltraStar ne dit pas aux autres programmes ce qu'il joue : `dmd-lyrics.py` le surveille. Il trouve la chanson grâce
-au fichier audio qu'UltraStar a ouvert, et le début du chant quand UltraStar relit le `.TXT` de la chanson. Une
-pause est rattrapée quelques secondes après. Ce qu'il détecte est écrit dans `configs/ultrastar/logs/dmd-lyrics.log`.
+au fichier audio qu'UltraStar a ouvert, et le début du chant quand UltraStar relit le `.TXT` de la chanson. Ensuite,
+il écoute le son envoyé à la télé (jamais enregistré) et le compare au fichier audio de la chanson environ chaque
+seconde : les paroles restent calées à un centième de seconde près, y compris après une pause ou un saut avec
+L2 / R2. *Timing only* se passe de l'écoute (début de la chanson et horloge). Ce qu'il détecte est écrit dans
+`configs/ultrastar/logs/dmd-lyrics.log`.
 
 ## Le thème Neon
 

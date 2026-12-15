@@ -181,7 +181,7 @@ An option left on **Auto** is not changed: the value set inside the game is kept
 |---|---|
 | **Game** | score database, language, difficulty, song sorting, list style (list, roulette, chessboard), folders, show scores, action after choosing a song, quit without confirmation (Q), check songs at startup |
 | **Singing** | microphone delay, microphone threshold (background noise), boost, lyrics effect, note lines, line bonus, score while singing, time bar |
-| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Carbon, Modern, Deluxe), theme colour, videos, video preview, video size, visualization, screen fade, lyrics on the DMD and their delay |
+| **Display** | resolution (auto = screen resolution), fullscreen, max FPS, theme (Neon, Carbon, Modern, Deluxe), theme colour, videos, video preview, video size, visualization, screen fade, lyrics on the DMD, their sync and delay |
 | **Sound** | background music and its volume, preview volume, ReplayGain |
 | **Controls** | gamepad layout (Xbox / Nintendo), gamepad in UltraStar, mouse |
 
@@ -261,11 +261,15 @@ intro the title and artist are shown, and the previous picture (the game logo) c
 1. Turn on the DMD server: *Main menu → System settings → Services → DMD_REAL* (or *DMD_SIMULATOR* to try it
    without a DMD).
 2. Turn on *DISPLAY → DMD LYRICS* in the Karaoké system options (off by default).
-3. If the lyrics come too early or too late, adjust *DISPLAY → DMD LYRICS DELAY*.
+3. *DISPLAY → DMD LYRICS SYNC* is on *Auto*: the lyrics follow the sound itself. If they still seem a little
+   early because of the TV sound delay, adjust *DISPLAY → DMD LYRICS DELAY* (steps of 0.1 s).
 
 UltraStar does not tell other programs what it plays, so `dmd-lyrics.py` watches it: it finds the song from the
-audio file UltraStar has open, and the start of the singing when UltraStar reads the song's `.TXT` again. A
-pause is followed a few seconds later. What it detects is written to `configs/ultrastar/logs/dmd-lyrics.log`.
+audio file UltraStar has open, and the start of the singing when UltraStar reads the song's `.TXT` again. Then it
+listens to the sound sent to the TV (never recorded) and matches it against the song's audio file every second
+or so: the lyrics stay in time to about a hundredth of a second, also after a pause or a skip with L2 / R2.
+*Timing only* does without listening (start of the song and clock). What it detects is written to
+`configs/ultrastar/logs/dmd-lyrics.log`.
 
 ## The Neon theme
 
