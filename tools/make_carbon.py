@@ -43,6 +43,8 @@ ACCENT = {                       # Neon.ini line -> Carbon.ini line (only used b
     "SBGDColor = ColorDark": "SBGDColor = Gray",
     "SBGDInt = 0.18": "SBGDInt = 0.27",
 }
+LOGO_NEON = "Tex = NeonLogo\nColor = White\nType = Transparent"
+LOGO_CARBON = "Tex = NeonLogo\nColor = ColorDark\nType = Colorized"
 KEEP = re.compile(r"^\[(score\]rating_[1-7]|color\]|editsub\])")   # colours that carry a meaning
 REDRAWN = {"[bg-main]neon.jpg", "[bg-load]neon.jpg", "[neon]logo.png", "[main]songCover.png"}
 
@@ -57,6 +59,8 @@ def theme_ini():
     for line, carbon in ACCENT.items():
         assert re.search(rf"^{re.escape(line)}$", t, re.M), line
         t = re.sub(rf"^{re.escape(line)}$", carbon, t, flags=re.M)
+    # logo: silver stays silver, KARAOKÉ takes the theme colour
+    t = t.replace(LOGO_NEON, LOGO_CARBON, 1)
     for name, rgb in COLORS.items():
         t, n = re.subn(rf"^{name} = .*$", f"{name} = {rgb[0]} {rgb[1]} {rgb[2]}", t, count=1, flags=re.M)
         assert n == 1, name
@@ -132,7 +136,8 @@ def background(name, center=(0.5, 0.42), red_glow=0.10):
     img = Image.composite(bright, lit.point(lambda x: int(x * 0.5)), light)
     # deep red glow along the bottom, as the accent
     glow = Image.new("RGB", (W, H), (0, 0, 0))
-    ImageDraw.Draw(glow).ellipse((-W * 0.2, H * 0.78, W * 1.2, H * 1.5), fill=(round(150 * red_glow * 2), 0, 0))
+    g = round(110 * red_glow * 2)          # neutral: the accent colour is chosen in UltraStar
+    ImageDraw.Draw(glow).ellipse((-W * 0.2, H * 0.78, W * 1.2, H * 1.5), fill=(g, g, g))
     img = ImageChops.add(img, glow.filter(ImageFilter.GaussianBlur(180)))
     img.save(os.path.join(DST, name), quality=86, optimize=True)
 
