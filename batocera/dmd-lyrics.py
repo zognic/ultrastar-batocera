@@ -476,12 +476,12 @@ def follow(root: int, offset: float):
                 if session["lead"] is None:
                     if now - session["begun"] > 4:
                         session["lead"] = lead
-                elif lead - session["lead"] > 3:                   # jumps ahead: the song was left and
+                elif lead - session["lead"] > 12:                  # far ahead: the song was left and
                     log(f"left: {session['key'][2].parent.name}")   # the song list plays its preview
                     dmd.close()
                     session = None
-                elif lead - session["lead"] < -1.5:                # paused: the file waited
-                    session["start"] -= lead - session["lead"]
+                elif abs(lead - session["lead"]) > 1.5:            # paused (the file waited), or skipped
+                    session["start"] -= lead - session["lead"]       # 5 s with L2 / R2
                     log(f"resync {lead - session['lead']:+.1f} s")
                     hist.clear()
         if session and now - session["start"] > session["end"]:

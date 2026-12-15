@@ -332,6 +332,66 @@ EOF
     esac
 }
 
+# Updates the UltraStar Deluxe entry of gamelist.xml: its description only if it is one this
+# repository shipped earlier (an edited one is kept); developer, genre and players only if missing.
+# A backup is made first. Done at boot, before EmulationStation reads the gamelists.
+usdx_gamelist() {
+    local gl="$ROMS/gamelist.xml" rc
+    [ -f "$gl" ] && [ -f "$1" ] || return 1
+    python3 -I - "$gl" "$1" "$CFG/backups/gamelist-$(date +%Y%m%d-%H%M%S).xml" <<'EOF'
+import os, re, shutil, sys, xml.etree.ElementTree as ET
+gl, shipped, backup = sys.argv[1:4]
+OLD = {"Karaoké : chantez sur vos chansons préférées, seul ou à plusieurs.",
+       "Karaoke: sing your favourite songs, alone or with friends."}
+text = open(gl, encoding="utf-8").read()
+ET.fromstring(text.encode("utf-8"))
+ref = ET.fromstring(open(shipped, encoding="utf-8").read().encode("utf-8")).find("game")
+games = list(re.finditer(r"([ \t]*)<game>(.*?)</game>", text, re.S))
+block = next((m for m in games if re.search(r"<path>\s*\./UltraStar Deluxe\.sh\s*</path>", m.group(2))), None)
+if block is None:
+    sys.exit(1)
+body, ind = block.group(2), block.group(1) + "\t"
+new = body
+d = re.search(r"<desc>(.*?)</desc>", body, re.S)
+want = ET.tostring(ref.find("desc"), encoding="unicode").strip()
+if d is None:
+    new = re.sub(r"(</name>[^\n]*\n)", lambda m: m.group(1) + ind + want + "\n", new, count=1)
+elif ET.fromstring(d.group(0)).text in OLD:
+    new = new.replace(d.group(0), want, 1)
+for tag in ("developer", "genre", "players"):
+    if f"<{tag}>" not in new and ref.find(tag) is not None:
+        new = new.rstrip() + "\n" + ind + ET.tostring(ref.find(tag), encoding="unicode").strip() + "\n" + block.group(1)
+if new == body:
+    sys.exit(1)
+out = text[:block.start(2)] + new + text[block.end(2):]
+ET.fromstring(out.encode("utf-8"))           # still valid XML
+os.makedirs(os.path.dirname(backup), exist_ok=True)
+shutil.copy2(gl, backup)
+with open(gl + ".tmp", "w", encoding="utf-8") as f:
+    f.write(out)
+os.replace(gl + ".tmp", gl)
+# EmulationStation keeps the gamelist in memory and writes it back: give it the change too, if it runs
+import json, urllib.request
+try:
+    api = "http://127.0.0.1:1234/systems/karaoke/games"
+    games = json.load(urllib.request.urlopen(api, timeout=3))
+    gid = next(g["id"] for g in games if g.get("path", "").endswith("/UltraStar Deluxe.sh"))
+    entry = ET.fromstring(("<game>" + new + "</game>").encode("utf-8"))
+    meta = {k: entry.findtext(k) for k in ("desc", "developer", "genre", "players") if entry.findtext(k)}
+    req = urllib.request.Request(f"{api}/{gid}", data=json.dumps(meta).encode(), method="POST",
+                                 headers={"Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=5).read()
+except Exception:
+    pass                                    # EmulationStation not running: it reads the file when it starts
+EOF
+    rc=$?
+    case $rc in
+        0) log "UltraStar Deluxe entry of $gl updated (backup in $CFG/backups)"; return 0;;
+        1) return 1;;
+        *) log "WARNING: $gl could not be read: UltraStar Deluxe entry not updated"; return 1;;
+    esac
+}
+
 # Moves the data of an earlier install (default places in /userdata/system) into SYNCER_DIR,
 # once and never while USDB Syncer runs. The launcher does the same before starting it.
 migrate_syncer_data() {
@@ -576,8 +636,9 @@ install_release() {
     fi
     # pad2key keys: replaced only if unchanged since an earlier release (user edits are kept)
     install_keys "$src/batocera/UltraStar Deluxe.sh.keys" "$LAUNCHER.keys" "$SHIPPED_KEYS" "$CFG/keys.bak"
-    # ES game entry: never overwritten (user-editable)
+    # ES game entry: never overwritten (user-editable); only a description shipped earlier is updated
     [ -e "$ROMS/gamelist.xml" ] || { cp "$src/batocera/gamelist.xml" "$ROMS/gamelist.xml" && log "installed: $ROMS/gamelist.xml"; }
+    usdx_gamelist "$src/batocera/gamelist.xml"
     install_syncer_files "$src" && es_changed=0
     install_theme_from "$src" "$theme_force" && [ ! -e "$CFG/release.version" ] && theme_new=1
     [ -e "$CFG/themes/Neon.ini" ] && cp -a "$src/media/." "$CFG/media/" 2>/dev/null

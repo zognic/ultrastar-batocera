@@ -307,7 +307,8 @@ is available. Install it with:
 
 This installs the service, the EmulationStation files, the launcher and the theme from the same release, so they
 always match. The previous theme is backed up in `configs/ultrastar/backups/` (only when it changes), the previous service as
-`configs/ultrastar/backups/ultrastar.service.bak`. Your `config.ini`, `UltraStar Deluxe.sh.keys` and `gamelist.xml` are kept.
+`configs/ultrastar/backups/ultrastar.service.bak`. Your `config.ini`, `UltraStar Deluxe.sh.keys` and `gamelist.xml` are kept (in `gamelist.xml`, only a description
+of UltraStar Deluxe shipped by an earlier release is updated, after a backup; one you wrote stays).
 
 The UltraStar AppImage and USDB Syncer (if turned on) are programs from other projects: the service installs their
 latest version at boot (the previous one is kept), and never while they are running. The USDB Syncer launcher, add-ons

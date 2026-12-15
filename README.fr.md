@@ -322,7 +322,8 @@ qu'une release plus récente existe. Pour l'installer :
 
 Le service, les fichiers EmulationStation, le lanceur et le thème viennent alors de la même release : ils vont
 toujours ensemble. L'ancien thème est sauvegardé dans `configs/ultrastar/backups/` (seulement s'il change), l'ancien service en
-`configs/ultrastar/backups/ultrastar.service.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés.
+`configs/ultrastar/backups/ultrastar.service.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés (dans `gamelist.xml`, seule une
+description d'UltraStar Deluxe livrée par une version précédente est mise à jour, après sauvegarde ; la vôtre reste).
 
 L'AppImage d'UltraStar et USDB Syncer (s'il est activé) sont des programmes d'autres projets : le service installe leur dernière
 version au démarrage (la précédente est gardée), et jamais pendant qu'ils tournent. Le lanceur, les add-ons et les
