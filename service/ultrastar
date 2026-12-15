@@ -31,7 +31,7 @@
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.10.1
+SERVICE_VERSION=v1.10.2
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -340,61 +340,71 @@ usdx_gamelist() {
     local gl="$ROMS/gamelist.xml" rc
     [ -f "$gl" ] && [ -f "$1" ] || return 1
     python3 -I - "$gl" "$1" "$CFG/backups/gamelist-$(date +%Y%m%d-%H%M%S).xml" <<'EOF'
-import os, re, shutil, sys, xml.etree.ElementTree as ET
+import os, re, shutil, sys, time, urllib.request, xml.etree.ElementTree as ET
 gl, shipped, backup = sys.argv[1:4]
 OLD = {"Karaoké : chantez sur vos chansons préférées, seul ou à plusieurs.",
        "Karaoke: sing your favourite songs, alone or with friends."}
-text = open(gl, encoding="utf-8").read()
-ET.fromstring(text.encode("utf-8"))
 ref = ET.fromstring(open(shipped, encoding="utf-8").read().encode("utf-8")).find("game")
-games = list(re.finditer(r"([ \t]*)<game>(.*?)</game>", text, re.S))
-block = next((m for m in games if re.search(r"<path>\s*\./UltraStar Deluxe\.sh\s*</path>", m.group(2))), None)
-if block is None:                            # no UltraStar entry: add the shipped one
-    end = text.rfind("</gameList>")
-    if end < 0:
-        sys.exit(2)
-    entry = ET.tostring(ref, encoding="unicode").strip()
-    out = text[:end] + "\t" + entry + "\n" + text[end:]       # the shipped entry is already indented
-    ET.fromstring(out.encode("utf-8"))
-    os.makedirs(os.path.dirname(backup), exist_ok=True)
-    shutil.copy2(gl, backup)
-    with open(gl + ".tmp", "w", encoding="utf-8") as f:
-        f.write(out)
-    os.replace(gl + ".tmp", gl)
-    sys.exit(0)                              # EmulationStation reads the new entry when it reloads its lists
-body, ind = block.group(2), block.group(1) + "\t"
-new = body
-d = re.search(r"<desc>(.*?)</desc>", body, re.S)
-want = ET.tostring(ref.find("desc"), encoding="unicode").strip()
-if d is None:
-    new = re.sub(r"(</name>[^\n]*\n)", lambda m: m.group(1) + ind + want + "\n", new, count=1)
-elif ET.fromstring(d.group(0)).text in OLD:
-    new = new.replace(d.group(0), want, 1)
-for tag in ("image", "marquee", "developer", "genre", "players"):
-    if f"<{tag}>" not in new and ref.find(tag) is not None:
-        new = new.rstrip() + "\n" + ind + ET.tostring(ref.find(tag), encoding="unicode").strip() + "\n" + block.group(1)
-if new == body:
-    sys.exit(1)
-out = text[:block.start(2)] + new + text[block.end(2):]
-ET.fromstring(out.encode("utf-8"))           # still valid XML
+
+
+def updated(text):
+    """The gamelist with the UltraStar Deluxe entry completed, or None if nothing to do."""
+    ET.fromstring(text.encode("utf-8"))
+    games = list(re.finditer(r"([ \t]*)<game>(.*?)</game>", text, re.S))
+    block = next((m for m in games if re.search(r"<path>\s*\./UltraStar Deluxe\.sh\s*</path>", m.group(2))), None)
+    if block is None:                        # no UltraStar entry: add the shipped one (already indented)
+        end = text.rfind("</gameList>")
+        if end < 0:
+            raise ValueError("no </gameList>")
+        return text[:end] + "\t" + ET.tostring(ref, encoding="unicode").strip() + "\n" + text[end:]
+    body, ind = block.group(2), block.group(1) + "\t"
+    new = body
+    d = re.search(r"<desc>(.*?)</desc>", body, re.S)
+    want = ET.tostring(ref.find("desc"), encoding="unicode").strip()
+    if d is None:
+        new = re.sub(r"(</name>[^\n]*\n)", lambda m: m.group(1) + ind + want + "\n", new, count=1)
+    elif ET.fromstring(d.group(0)).text in OLD:
+        new = new.replace(d.group(0), want, 1)
+    for tag in ("image", "marquee", "developer", "genre", "players"):
+        if f"<{tag}>" not in new and ref.find(tag) is not None:
+            new = new.rstrip() + "\n" + ind + ET.tostring(ref.find(tag), encoding="unicode").strip() + "\n" + block.group(1)
+    return None if new == body else text[:block.start(2)] + new + text[block.end(2):]
+
+
+def es(path):
+    """EmulationStation's web API, if it runs."""
+    try:
+        return urllib.request.urlopen("http://127.0.0.1:1234" + path, timeout=30).read()
+    except Exception:
+        return None
+
+
+try:
+    if updated(open(gl, encoding="utf-8").read()) is None:
+        sys.exit(1)
+except (OSError, ValueError, ET.ParseError):
+    sys.exit(2)
+# EmulationStation keeps the gamelists in memory and writes them back: let it write what it holds
+# first (play counts, favourites), then change the file, then let it read it again
+running = es("/runningGame") is not None
+if running:
+    es("/reloadgames")
+    time.sleep(5)
+try:
+    text = open(gl, encoding="utf-8").read()
+    out = updated(text)
+    if out is None:
+        sys.exit(1)
+    ET.fromstring(out.encode("utf-8"))      # still valid XML
+except (OSError, ValueError, ET.ParseError):
+    sys.exit(2)
 os.makedirs(os.path.dirname(backup), exist_ok=True)
 shutil.copy2(gl, backup)
 with open(gl + ".tmp", "w", encoding="utf-8") as f:
     f.write(out)
 os.replace(gl + ".tmp", gl)
-# EmulationStation keeps the gamelist in memory and writes it back: give it the change too, if it runs
-import json, urllib.request
-try:
-    api = "http://127.0.0.1:1234/systems/karaoke/games"
-    games = json.load(urllib.request.urlopen(api, timeout=3))
-    gid = next(g["id"] for g in games if g.get("path", "").endswith("/UltraStar Deluxe.sh"))
-    entry = ET.fromstring(("<game>" + new + "</game>").encode("utf-8"))
-    meta = {k: entry.findtext(k) for k in ("desc", "developer", "genre", "players") if entry.findtext(k)}
-    req = urllib.request.Request(f"{api}/{gid}", data=json.dumps(meta).encode(), method="POST",
-                                 headers={"Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=5).read()
-except Exception:
-    pass                                    # EmulationStation not running: it reads the file when it starts
+if running:
+    es("/reloadgames")
 EOF
     rc=$?
     case $rc in
