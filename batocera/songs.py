@@ -92,6 +92,13 @@ for song, h in find_songs():
         name, n = f"{base} ({n}).sh", n + 1
     wanted[name] = (song, h)
 
+# EmulationStation keeps gamelists in memory and writes them back: let it write what it holds
+# before the new launchers exist, or it saves bare entries for them over ours
+running = es("/runningGame") is not None
+if running and any(not os.path.exists(os.path.join(ROMS, n)) for n in wanted):
+    es("/reloadgames")
+    time.sleep(5)
+
 keys = os.path.join(ROMS, "UltraStar Deluxe.sh.keys")
 for name, (song, h) in wanted.items():
     path = os.path.join(ROMS, name)
@@ -129,11 +136,6 @@ def load():
 
 add, drop = changes(load().getroot())
 if add or drop:
-    # EmulationStation keeps gamelists in memory: let it write what it holds first
-    running = es("/runningGame") is not None
-    if running:
-        es("/reloadgames")
-        time.sleep(5)
     tree = load()
     root = tree.getroot()
     add, drop = changes(root)
