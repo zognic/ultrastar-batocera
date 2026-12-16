@@ -171,6 +171,30 @@ installs the version USDB Syncer is built with in `/userdata/system/usdb_syncer/
 USDB Syncer also runs on Windows, macOS and Linux: set its song folder to `roms/karaoke` on the Batocera network
 share (`\\BATOCERA\share\roms\karaoke`).
 
+## Songs in the list (optional)
+
+By default the Karaoké system has one entry, UltraStar Deluxe, with its own song list. Since v1.11.0 your songs can be
+the games of the system instead: pick a song in EmulationStation, choose who sings, sing, and you are back in the list.
+
+Turn it on in **Game settings → Per system advanced configuration → Karaoké → Songs → Songs in the list**, or with
+`/userdata/system/services/ultrastar songs on`, then restart Batocera. The first time, the service has to download an
+UltraStar build (internet needed) after the first restart, so **restart a second time**.
+
+- UltraStar Deluxe and USDB Syncer move into an **Outils** folder of the system.
+- Before each song: who sings. **A** starts, **B** goes back, **left / right on the name** picks a singer without a
+  keyboard. If you define name templates in UltraStar, only those names are offered. Option *Ask who sings* to skip it.
+- Options per system or per song: number of singers, one microphone per player.
+- Songs whose audio file is missing are hidden, and shown again once the audio is there. Songs added later appear
+  after a restart.
+- To have the songs directly in the list rather than one folder each: **Select → View options → Show folders → only
+  if multiple games**.
+
+UltraStar Deluxe has no option to start a given song, so this uses an
+[unofficial build of v2026.12.0](https://github.com/zognic/USDX/releases), installed next to the official one and only
+used for songs started from the list. Tested on Batocera 45 (x86_64).
+
+Turn the option off (or `ultrastar songs off`) and everything goes back to how it was.
+
 ## Options in EmulationStation
 
 On the "UltraStar Deluxe" entry: **Start → Advanced game options**, or the Karaoké system options.

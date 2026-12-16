@@ -31,7 +31,7 @@
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.10.2
+SERVICE_VERSION=v1.11.0
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -703,6 +703,10 @@ check_release() {
     local cur tag url
     cur=$(installed_version)
     if [ -z "$cur" ]; then do_install 0; return; fi
+    # an older service installed this release with its own, shorter, list of files
+    if [ "$cur" = "$SERVICE_VERSION" ] && [ ! -f "$CFG/es_features_ultrastar_songs.cfg" ]; then
+        log "files of $cur are missing (installed by an older service): installing them"; do_install 0; return
+    fi
     read -r tag url < <(latest_release)
     # the service was updated without its files: install them (never an older release than the service)
     if is_newer "$SERVICE_VERSION" "$cur" && { has_payload || { [ -n "$tag" ] && ! is_newer "$SERVICE_VERSION" "$tag"; }; }; then

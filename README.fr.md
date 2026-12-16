@@ -178,6 +178,32 @@ yt-dlp a besoin pour YouTube : le service installe la version avec laquelle USDB
 USDB Syncer fonctionne aussi sous Windows, macOS et Linux : réglez son dossier des chansons sur `roms/karaoke` du
 partage réseau de Batocera (`\\BATOCERA\share\roms\karaoke`).
 
+## Les chansons dans la liste (facultatif)
+
+Par défaut, le système Karaoké a une entrée, UltraStar Deluxe, avec sa propre liste de chansons. Depuis la v1.11.0, vos
+chansons peuvent être les jeux du système : on choisit une chanson dans EmulationStation, on choisit qui chante, on
+chante, et on est de retour dans la liste.
+
+À activer dans **Options des jeux → Options avancées par système → Karaoké → Songs → Songs in the list**, ou avec
+`/userdata/system/services/ultrastar songs on`, puis redémarrez Batocera. La première fois, le service doit télécharger
+une version d'UltraStar (internet nécessaire) après le premier redémarrage : **redémarrez une seconde fois**.
+
+- UltraStar Deluxe et USDB Syncer passent dans un dossier **Outils** du système.
+- Avant chaque chanson : qui chante. **A** lance, **B** revient, **gauche / droite sur le prénom** choisit un chanteur
+  sans clavier. Si vous définissez des prénoms modèles dans UltraStar, seuls ceux-là sont proposés. L'option
+  *Ask who sings* permet de sauter cet écran.
+- Options par système ou par chanson : nombre de chanteurs, un micro par joueur.
+- Les chansons sans fichier audio sont masquées, et réapparaissent quand l'audio est là. Les chansons ajoutées ensuite
+  apparaissent après un redémarrage.
+- Pour avoir les chansons directement dans la liste plutôt qu'un dossier par chanson : **Select → Options d'affichage →
+  Afficher les dossiers → seulement s'il y a plusieurs jeux**.
+
+UltraStar Deluxe n'a pas d'option pour lancer une chanson donnée : ceci utilise une
+[version non officielle de la v2026.12.0](https://github.com/zognic/USDX/releases), installée à côté de l'officielle et
+utilisée uniquement pour les chansons lancées depuis la liste. Testé sur Batocera 45 (x86_64).
+
+Désactivez l'option (ou `ultrastar songs off`) et tout revient comme avant.
+
 ## Options dans EmulationStation
 
 Sur l'entrée « UltraStar Deluxe » : **Start → Options avancées du jeu**, ou les options du système Karaoké.
