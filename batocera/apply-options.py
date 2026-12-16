@@ -16,18 +16,23 @@ try:
         lines = f.read().splitlines()
 except OSError:
     lines = []
-sysre = re.compile(r'^karaoke\.(usdx_[a-z0-9_]+)=(.*)$')
-gamere = re.compile(r'^karaoke\["(.+)"\]\.(usdx_[a-z0-9_]+)=(.*)$')
-for l in lines:                      # system options
-    m = sysre.match(l.strip())
-    if m: opts[m.group(1)] = m.group(2).strip()
-for l in lines:                      # per-game options: take precedence
-    m = gamere.match(l.strip())
-    if m and m.group(1) == rom: opts[m.group(2)] = m.group(3).strip()
+# karaoke.* first, then the system the game was launched from (set by the batocera-launch emulator)
+systems = list(dict.fromkeys(["karaoke", os.environ.get("USDX_SYSTEM") or "karaoke"]))
+for system in systems:               # system options
+    sysre = re.compile(re.escape(system) + r'\.(usdx_[a-z0-9_]+)=(.*)$')
+    for l in lines:
+        m = sysre.match(l.strip())
+        if m: opts[m.group(1)] = m.group(2).strip()
+for system in systems:               # per-game options: take precedence
+    gamere = re.compile(re.escape(system) + r'\["(.+)"\]\.(usdx_[a-z0-9_]+)=(.*)$')
+    for l in lines:
+        m = gamere.match(l.strip())
+        if m and m.group(1) == rom: opts[m.group(2)] = m.group(3).strip()
 
 ALLOWED_AUTO = {"", "auto", "default"}
 simple = {
     "usdx_language": ("Game", "Language"),
+    "usdx_players": ("Game", "Players"),
     "usdx_difficulty": ("Game", "Difficulty"),
     "usdx_sorting": ("Game", "Sorting"),
     "usdx_songmenu": ("Game", "SongMenu"),

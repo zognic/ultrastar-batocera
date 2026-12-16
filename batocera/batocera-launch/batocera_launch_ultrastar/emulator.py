@@ -30,6 +30,7 @@ class UltraStar(Emulator):
         return True
 
     async def configure(self) -> Command:
+        env = {'USDX_SYSTEM': self.system}
         if self.rom.suffix.lower() == '.txt':
-            return Command([CONFIGS / 'ultrastar' / 'launch.sh', self.rom.name, self.rom])
-        return Command(['/bin/bash', self.rom])
+            return Command([CONFIGS / 'ultrastar' / 'launch.sh', self.rom.name, self.rom], env=env)
+        return Command(['/bin/bash', self.rom], env=env)
