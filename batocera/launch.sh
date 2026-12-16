@@ -5,12 +5,14 @@ ROMS=/userdata/roms/karaoke
 APP="$CFG/UltraStarDeluxe.AppImage"
 export LC_ALL=C
 
-# A song of the list (second argument, relative to the song folder): sung right away by the
+# A song of the list (second argument: its .txt): sung right away by the
 # UltraStar build that knows -song. If the song or that build is missing, UltraStar opens as usual.
 SONG_ARGS=()
-if [ -n "${2:-}" ] && [ -f "$ROMS/$2" ] && [ -x "$CFG/UltraStarDeluxe-song.AppImage" ]; then
+SONG=${2:-}
+[[ -n "$SONG" && "$SONG" != /* ]] && SONG="$ROMS/$SONG"
+if [ -n "$SONG" ] && [ -f "$SONG" ] && [ -x "$CFG/UltraStarDeluxe-song.AppImage" ]; then
     APP="$CFG/UltraStarDeluxe-song.AppImage"
-    SONG_ARGS=(-song "$ROMS/$2")
+    SONG_ARGS=(-song "$SONG")
 fi
 
 if [ ! -x "$APP" ]; then
