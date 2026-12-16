@@ -170,6 +170,9 @@ if opts.get("usdx_check_songs") == "1":
     args.append("-check-songs")
 print("USDX_ARGS=(" + " ".join(shlex.quote(a) for a in args) + ")")
 
+# --- songs of the list: show UltraStar's player screen before singing (option ASK WHO SINGS; on by default)
+print("USDX_ASK=" + ("off" if opts.get("usdx_ask_players") == "never" else "on"))
+
 # --- lyrics on the DMD (dmd-lyrics.py, started by launch.sh when the option is on; off by default)
 print("USDX_DMD=" + ("on" if opts.get("usdx_dmd") == "on" else "off"))
 try:

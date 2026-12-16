@@ -24,6 +24,8 @@ fi
 USDX_ARGS=()
 eval "$(python3 -I "$CFG/apply-options.py" "$(basename "${1:-UltraStar Deluxe.sh}")")"
 
+[ ${#SONG_ARGS[@]} -gt 0 ] && [ "$USDX_ASK" = on ] && SONG_ARGS+=(-askplayers)
+
 cd "$CFG" || exit 1
 # lyrics on the DMD (option DMD LYRICS; needs the DMD server, service dmd_real or dmd_simulator); it quits with UltraStar
 if [ "$USDX_DMD" = on ] && [ -f "$CFG/dmd-lyrics.py" ]; then
