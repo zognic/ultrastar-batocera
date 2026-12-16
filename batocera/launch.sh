@@ -5,6 +5,14 @@ ROMS=/userdata/roms/karaoke
 APP="$CFG/UltraStarDeluxe.AppImage"
 export LC_ALL=C
 
+# A song of the list (second argument, relative to the song folder): sung right away by the
+# UltraStar build that knows -song. If the song or that build is missing, UltraStar opens as usual.
+SONG_ARGS=()
+if [ -n "${2:-}" ] && [ -f "$ROMS/$2" ] && [ -x "$CFG/UltraStarDeluxe-song.AppImage" ]; then
+    APP="$CFG/UltraStarDeluxe-song.AppImage"
+    SONG_ARGS=(-song "$ROMS/$2")
+fi
+
 if [ ! -x "$APP" ]; then
     echo "AppImage missing: run \"batocera-services start ultrastar\" (internet connection required)" >&2
     exit 1
@@ -22,4 +30,4 @@ if [ "$USDX_DMD" = on ] && [ -f "$CFG/dmd-lyrics.py" ]; then
     [ "$USDX_DMD_SYNC" = timing ] && DMD_ARGS+=(--no-listen)
     python3 -I "$CFG/dmd-lyrics.py" "${DMD_ARGS[@]}" >"$CFG/logs/dmd-lyrics.log" 2>&1 </dev/null &
 fi
-exec "$APP" -SongPath "$ROMS" "${USDX_ARGS[@]}"
+exec "$APP" -SongPath "$ROMS" "${SONG_ARGS[@]}" "${USDX_ARGS[@]}"

@@ -646,7 +646,7 @@ install_release() {
         install_if_changed "$tmp" "$ESDIR/$f" && es_changed=0
         chmod 644 "$ESDIR/$f"
     done
-    for f in launch.sh apply-options.py dmd-lyrics.py; do
+    for f in launch.sh apply-options.py dmd-lyrics.py songs.py; do
         tmp=$(mktemp); cp "$src/batocera/$f" "$tmp"
         install_if_changed "$tmp" "$CFG/$f"
     done
@@ -710,6 +710,14 @@ check_release() {
     fi
 }
 
+# One EmulationStation entry per song (launchers + gamelist entries). Turned on by the "songs"
+# command (karaoke.songs=1), then refreshed at every boot.
+refresh_songs() {
+    local out
+    [ "$(batocera-settings-get karaoke.songs 2>/dev/null)" = "1" ] && [ -f "$CFG/songs.py" ] || return 0
+    out=$(python3 -I "$CFG/songs.py" 2>&1); log "songs: $out"
+}
+
 status() {
     local tag url
     read -r tag url < <(latest_release)
@@ -733,7 +741,7 @@ case "$1" in
         # up to v1.6.0 the previous service was kept as services/ultrastar.bak
         [ -f "$SELF.bak" ] && mkdir -p "$(dirname "$SELF_BAK")" && mv -f "$SELF.bak" "$SELF_BAK" \
             && log "previous service moved to $SELF_BAK"
-        ( update_appimage; ensure_fonts; check_release; install_example_song 0
+        ( update_appimage; ensure_fonts; check_release; install_example_song 0; refresh_songs
           syncer_enabled && { migrate_syncer_data; ensure_syncer_files; }; update_syncer ) </dev/null >/dev/null 2>&1 &
         ;;
     upgrade|selfupdate)
@@ -764,13 +772,17 @@ case "$1" in
     example)
         install_example_song 1 && echo "example song: $ROMS/$EXAMPLE_SONG"; tail -1 "$LOG"
         ;;
+    songs)
+        batocera-settings-set karaoke.songs 1
+        refresh_songs; tail -1 "$LOG"
+        ;;
     status)
         status
         ;;
     stop)
         ;;
     *)
-        echo "usage: $0 start|stop|status|upgrade|update|syncer|example|theme"
+        echo "usage: $0 start|stop|status|upgrade|update|syncer|songs|example|theme"
         ;;
 esac
 exit 0
