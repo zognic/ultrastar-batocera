@@ -141,6 +141,17 @@ if changes and os.path.exists(INI):
         with open(INI, "w", encoding="utf-8") as f:
             f.write("\n".join(new) + "\n")
 
+# --- microphones, for systems launched by the ultrastar emulator (test system only for now)
+if os.environ.get("USDX_SYSTEM") == "karaoketest" and rom.lower().endswith(".txt") and os.path.exists(INI):
+    import json
+    mics = os.path.join(CFG, "mics.py")
+    feats = "/userdata/system/configs/emulationstation/es_features_karaoketest.cfg"
+    for cmd in (["assign", INI, json.dumps(opts)], ["features", feats]):
+        try:                              # never keeps a song from starting; stdout is evaluated by launch.sh
+            subprocess.run([sys.executable, "-I", mics, *cmd], stdout=sys.stderr, timeout=15)
+        except Exception as e:
+            print(f"microphones: {e}", file=sys.stderr)
+
 # --- command-line parameters
 args = []
 # separate score databases: scores/<name>.db (the main one stays Ultrastar.db)
