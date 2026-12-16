@@ -16,18 +16,23 @@ try:
         lines = f.read().splitlines()
 except OSError:
     lines = []
-sysre = re.compile(r'^karaoke\.(usdx_[a-z0-9_]+)=(.*)$')
-gamere = re.compile(r'^karaoke\["(.+)"\]\.(usdx_[a-z0-9_]+)=(.*)$')
-for l in lines:                      # system options
-    m = sysre.match(l.strip())
-    if m: opts[m.group(1)] = m.group(2).strip()
-for l in lines:                      # per-game options: take precedence
-    m = gamere.match(l.strip())
-    if m and m.group(1) == rom: opts[m.group(2)] = m.group(3).strip()
+# karaoke.* first, then the system the game was launched from (set by the batocera-launch emulator)
+systems = list(dict.fromkeys(["karaoke", os.environ.get("USDX_SYSTEM") or "karaoke"]))
+for system in systems:               # system options
+    sysre = re.compile(re.escape(system) + r'\.(usdx_[a-z0-9_]+)=(.*)$')
+    for l in lines:
+        m = sysre.match(l.strip())
+        if m: opts[m.group(1)] = m.group(2).strip()
+for system in systems:               # per-game options: take precedence
+    gamere = re.compile(re.escape(system) + r'\["(.+)"\]\.(usdx_[a-z0-9_]+)=(.*)$')
+    for l in lines:
+        m = gamere.match(l.strip())
+        if m and m.group(1) == rom: opts[m.group(2)] = m.group(3).strip()
 
 ALLOWED_AUTO = {"", "auto", "default"}
 simple = {
     "usdx_language": ("Game", "Language"),
+    "usdx_players": ("Game", "Players"),
     "usdx_difficulty": ("Game", "Difficulty"),
     "usdx_sorting": ("Game", "Sorting"),
     "usdx_songmenu": ("Game", "SongMenu"),
@@ -136,6 +141,18 @@ if changes and os.path.exists(INI):
         with open(INI, "w", encoding="utf-8") as f:
             f.write("\n".join(new) + "\n")
 
+# --- microphones, for songs launched by the ultrastar emulator
+if os.environ.get("USDX_SYSTEM") and rom.lower().endswith(".txt") and os.path.exists(INI):
+    import json
+    mics = os.path.join(CFG, "mics.py")
+    system = os.environ["USDX_SYSTEM"]
+    feats = "/userdata/system/configs/emulationstation/es_features_%s.cfg" % ("ultrastar_songs" if system == "karaoke" else system)
+    for cmd in (["assign", INI, json.dumps(opts)], ["features", feats]):
+        try:                              # never keeps a song from starting; stdout is evaluated by launch.sh
+            subprocess.run([sys.executable, "-I", mics, *cmd], stdout=sys.stderr, timeout=15)
+        except Exception as e:
+            print(f"microphones: {e}", file=sys.stderr)
+
 # --- command-line parameters
 args = []
 # separate score databases: scores/<name>.db (the main one stays Ultrastar.db)
@@ -153,6 +170,9 @@ if db in SCORE_DBS:
 if opts.get("usdx_check_songs") == "1":
     args.append("-check-songs")
 print("USDX_ARGS=(" + " ".join(shlex.quote(a) for a in args) + ")")
+
+# --- songs of the list: show UltraStar's player screen before singing (option ASK WHO SINGS; on by default)
+print("USDX_ASK=" + ("off" if opts.get("usdx_ask_players") == "never" else "on"))
 
 # --- lyrics on the DMD (dmd-lyrics.py, started by launch.sh when the option is on; off by default)
 print("USDX_DMD=" + ("on" if opts.get("usdx_dmd") == "on" else "off"))

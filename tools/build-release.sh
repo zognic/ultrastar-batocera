@@ -15,7 +15,7 @@ grep -q "^SERVICE_VERSION=$VERSION$" service/ultrastar \
     || { echo "SERVICE_VERSION in service/ultrastar is not $VERSION" >&2; exit 1; }
 bash -n service/ultrastar
 for f in batocera/*.cfg; do python3 -c "import sys, xml.dom.minidom as m; m.parse(sys.argv[1])" "$f"; done
-python3 -m py_compile batocera/apply-options.py batocera/dmd-lyrics.py syncer/addons/*.py && rm -rf batocera/__pycache__ syncer/addons/__pycache__
+python3 -m py_compile batocera/apply-options.py batocera/dmd-lyrics.py batocera/songs.py batocera/mics.py syncer/addons/*.py && rm -rf batocera/__pycache__ syncer/addons/__pycache__
 for f in batocera/*.keys syncer/*.keys; do python3 -m json.tool "$f" >/dev/null; done
 python3 -c "import sys, xml.dom.minidom as m; m.parse(sys.argv[1])" syncer/gamelist-entry.xml
 bash -n syncer/launch.sh && bash -n "syncer/USDB Syncer.sh"

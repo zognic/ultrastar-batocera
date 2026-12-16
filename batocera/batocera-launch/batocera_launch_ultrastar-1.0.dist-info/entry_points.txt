@@ -1,0 +1,2 @@
+[batocera_launch.emulators]
+ultrastar = batocera_launch_ultrastar:UltraStar
