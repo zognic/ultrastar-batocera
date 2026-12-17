@@ -40,7 +40,7 @@ PY
 python3 - <<'PY' || { echo "the Noel theme is out of date: run python3 tools/make_noel.py" >&2; exit 1; }
 import os, sys
 files = lambda d, out: {f for f in os.listdir(f"theme/themes/{d}") if f not in out}
-sys.exit(files("Neon", {"Nuit.ini", "[bg-main]neon.jpg"}) != files("Noel", {"Sapin.ini", "[bg-main]noel.mp4"}))
+sys.exit(files("Neon", {"Nuit.ini", "[bg-main]neon.jpg"}) != files("Noel", {"Sapin.ini", "[bg-main]noel.mp4", "[bg-main]noel-menu.mp4"}))
 PY
 
 rm -rf dist && mkdir -p dist/stage

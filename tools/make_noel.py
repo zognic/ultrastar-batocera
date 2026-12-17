@@ -21,10 +21,10 @@ SRC, DST = os.path.join(THEMES, "Neon"), os.path.join(THEMES, "Noel")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import make_icons  # noqa: E402
 
-W, H, FPS, SECONDS = 1920, 1080, 30, 12
-N = FPS * SECONDS                       # period of the snow and the lights
-LOOPS = 8                               # the video is 8 periods long (96 s): Santa crosses once
-SANTA_AT, SANTA_FOR = 35, 17            # seconds: when the sleigh enters the sky, how long it takes
+W, H, FPS, SECONDS = 1920, 1080, 30, 40 / 3
+N = round(FPS * SECONDS)                # period of the snow and the smoke
+LOOPS = 3                               # the video is 40 s: 5 s, the climber, 3 s, Santa, and again
+SANTA_AT, SANTA_FOR = 23, 16            # seconds: 3 s after the climber is gone; the video ends as he leaves
 COLORS = {
     "NeonAccent": (190, 32, 38), "NeonDim": (26, 58, 40), "NeonText": (246, 243, 234),
     "NeonRow": (148, 22, 28), "NeonDim2": (18, 42, 29), "NeonAccent2": (122, 18, 24), "NeonPanel": (22, 48, 34),
@@ -47,11 +47,20 @@ def ini():
     for name, rgb in COLORS.items():
         t, n = re.subn(rf"^{name} = .*$", f"{name} = {rgb[0]} {rgb[1]} {rgb[2]}", t, count=1, flags=re.M)
         assert n == 1, name
+    # MainBG is shared with other screens (player names, statistics, about...): the main menu gets
+    # its own entry, for the video with the scenery and the climber
+    assert "[MainBackground]" not in t
+    t = t.rstrip() + "\n\n[MainBackground]\nTex = NoelMenuBG\n"
+    # the title with a dotless last i: the strawberry of the video is its dot
+    assert "[MainText1]" not in t
+    t += "\n[MainText1]\nX = 95\nY = 186\nColor = White\nFont = 0\nStyle = 0\nSize = 54\nAlign = 0\nText = Menu princ\u0131pal\n"
     open(os.path.join(THEMES, "Noel.ini"), "w", encoding="utf-8").write(t)
     s = open(os.path.join(SRC, "Nuit.ini"), encoding="utf-8").read()
     for a, b in (("Theme=Neon", "Theme=Noel"), ("Name=Nuit", "Name=Sapin"), ("Color=Violet", "Color=Red")):
         assert s.count(a) == 1, a
         s = s.replace(a, b)
+    s, n = re.subn(r"^(MainBG\s*=\s*).*$", r"\g<1>[bg-main]noel.mp4\nNoelMenuBG     = [bg-main]noel-menu.mp4", s, flags=re.M)
+    assert n == 1
     s = s.replace("[bg-main]neon.jpg", "[bg-main]noel.mp4")
     open(os.path.join(DST, "Sapin.ini"), "w", encoding="utf-8").write(s)
 
@@ -80,6 +89,7 @@ def recolor(path):
 
 S = 3                                   # the scenery is drawn 3x larger, then reduced to pixels of PX
 PX = 3
+SNOW_PX = 2
 HOUSE_X = 1762
 
 
@@ -140,7 +150,7 @@ def bank(layer, first, lift, top, body):
     d.line(pts, fill=top + (255,), width=3 * S, joint="curve")
 
 
-def scene():
+def scene(landscape=True):
     col = Image.new("RGB", (1, H))
     for y in range(H):
         k = y / H
@@ -155,23 +165,26 @@ def scene():
     for _ in range(70):
         x, y, a = rng.randrange(0, W, 3), rng.randrange(0, 560, 3), rng.randint(50, 120)
         d.ellipse((x, y, x + 2, y + 2), fill=(a, a, round(a * 0.9)))
-    layer = Image.new("RGBA", (W * S, H * S))
-    bank(layer, 310, -14, (104, 126, 126), (54, 74, 74))
-    ld = ImageDraw.Draw(layer)
-    for cx, h, fade in ((168, 50, .28), (132, 66, .40), (1606, 46, .26), (1646, 64, .38), (58, 88, .54),
-                        (1876, 96, .54), (12, 108, .68), (98, 76, .78), (34, 62, .88), (1686, 86, .62),
-                        (1656, 52, .80), (1842, 114, .74), (1912, 90, .84), (1872, 60, .90),
-                        (1306, 40, .24), (1332, 30, .20), (654, 36, .22), (628, 28, .18)):
-        fir(ld, cx, drift(cx) + 8, h, fade)
-    chalet(ld, HOUSE_X, drift(HOUSE_X))
-    near = Image.new("RGBA", layer.size)
-    bank(near, 0, 0, (196, 210, 213), (118, 141, 146))
-    layer.alpha_composite(near)
-    layer = layer.resize((W // PX, H // PX), Image.BOX)
-    alpha = layer.getchannel("A").point(lambda v: 255 if v >= 110 else 0)   # crisp pixel edges
-    layer.putalpha(alpha)
-    layer = layer.resize((W, H), Image.NEAREST)
-    img.paste(layer, (0, 0), layer)
+    if not landscape:
+        return img
+    def pixels(draw, px):
+        layer = Image.new("RGBA", (W * S, H * S))
+        draw(layer)
+        layer = layer.resize((W // px, H // px), Image.BOX)
+        layer.putalpha(layer.getchannel("A").point(lambda v: 255 if v >= 110 else 0))   # crisp pixel edges
+        layer = layer.resize((W, H), Image.NEAREST)
+        img.paste(layer, (0, 0), layer)
+    def woods(layer):
+        ld = ImageDraw.Draw(layer)
+        for cx, h, fade in ((168, 50, .28), (132, 66, .40), (1606, 46, .26), (1646, 64, .38), (58, 88, .54),
+                            (1876, 96, .54), (12, 108, .68), (98, 76, .78), (34, 62, .88), (1686, 86, .62),
+                            (1656, 52, .80), (1842, 114, .74), (1912, 90, .84), (1872, 60, .90),
+                            (1306, 40, .24), (1332, 30, .20), (654, 36, .22), (628, 28, .18)):
+            fir(ld, cx, drift(cx) + 8, h, fade)
+        chalet(ld, HOUSE_X, drift(HOUSE_X))
+    pixels(lambda l: bank(l, 310, -14, (104, 126, 126), (54, 74, 74)), SNOW_PX)
+    pixels(woods, PX)
+    pixels(lambda l: bank(l, 0, 0, (196, 210, 213), (118, 141, 146)), SNOW_PX)
     # warm light of the windows, on the air and on the snow
     glow = Image.new("RGB", (W, H))
     gd = ImageDraw.Draw(glow)
@@ -223,11 +236,14 @@ SLEIGH = (
     "..g......g....",
     ".gggggggggggg.",
 )
+# legs of the gallop: stretched, passing, gathered, passing
+GALLOP = ((".b.b..b.b.", "b..b..b..b"), (".b.b..b.b.", ".b.b..b.b."),
+          ("..bb..bb..", "...bb.bb.."), (".b.b..b.b.", ".b.b..b.b."))
 INK = {"a": (196, 164, 116), "b": (150, 104, 66), "n": (255, 60, 50), "w": (240, 238, 228),
        "r": (200, 40, 42), "s": (112, 82, 50), "g": (240, 196, 96)}
 
 
-def santa_sprite(px=4):
+def santa_sprite(step=0, px=4):
     im = Image.new("RGBA", (112 * px, 26 * px))
     d = ImageDraw.Draw(im)
     def put(art, ox, oy, nose):
@@ -240,11 +256,13 @@ def santa_sprite(px=4):
     d.line((24 * px, 17 * px, 104 * px, 7 * px), fill=(240, 196, 96, 120), width=2)   # reins
     put(SLEIGH, 14, 13, False)
     for k in range(4):
-        put(REINDEER, 42 + k * 17, 10 - k * 3 + (k % 2), k == 3)
+        ph = (step + k) % 4
+        put(REINDEER[:6] + GALLOP[ph], 42 + k * 17, 10 - k * 3 + (1 if ph == 2 else 0), k == 3)
     return im
 
 
-def santa(f, sprite, sec):
+def santa(f, sprites, sec):
+    sprite = sprites[int(sec * 7) % 4]
     u = (sec - SANTA_AT) / SANTA_FOR
     if not 0 <= u <= 1.25:
         return
@@ -264,6 +282,227 @@ def santa(f, sprite, sec):
         f.paste(sprite, (int(x), int(y)), sprite)
 
 
+# ---------------------------------------------------------------- the climber (main menu only)
+# A little mountaineer leaves the chalet, wall-jumps up the right edge of the screen, lands on the
+# "Outils" button, hops to "Jukebox", then onto "Menu principal", jumps and dashes to the top of the U of the logo, and cheers. Positions are
+# those of the main menu at 1920x1080 (feet of the sprite).
+CLIMB_AT = (5.0,)                       # seconds into the video: one pass per loop
+BODY = {
+  "run1": ("....ww....", "...GGGG...", "..GGGGGG..", "..wwwwww..", "...ffef...", "...ffff...", "..SSSSS...",
+           ".pBBBBB...", ".pBBBBBf..", ".pBBBBB...", "..BBBBB...", "..nn.nn...", ".nn...nn..", ".kk....kk."),
+  "run2": ("....ww....", "...GGGG...", "..GGGGGG..", "..wwwwww..", "...ffef...", "...ffff...", "..SSSSS...",
+           ".pBBBBB...", ".pBBBBf...", ".pBBBBB...", "..BBBBB...", "...nnn....", "...nnn....", "...kkk...."),
+  "jump": ("....ww....", "...GGGG...", "..GGGGGG..", "..wwwwww..", "...ffef.f.", "...ffff.B.", "..SSSSSB..",
+           ".pBBBBB...", ".pBBBBB...", ".pBBBBB...", "..BBBBB...", "..nn.nnk..", ".nn.......", ".kk......."),
+  "cling": ("....ww....", "...GGGG.f.", "..GGGGGGB.", "..wwwwwwB.", "...ffef.B.", "...ffffB..", "..SSSSSB..",
+           ".pBBBBB...", ".pBBBBB...", ".pBBBBB...", "..BBBBBnk.", "..nnnnn...", "..nn......", "..kk......"),
+  "crouch": ("..........", "..........", "....ww....", "...GGGG...", "..GGGGGG..", "..wwwwww..", "...ffef...",
+           "...ffff...", "..SSSSS...", ".pBBBBB...", ".pBBBBBf..", "..BBBBB...", ".nnn.nnn..", ".kk...kk.."),
+  "cheer1": ("...f...ww...f...", "...B..GGGG..B...", "...BGGGGGGGGB...", "....BwwwwwwB....", "....BfeffefB....",
+           ".....ffffff.....", ".....SSSSSS.....", ".....BBBBBB.....", ".....BBBBBB.....", ".....BBBBBB.....",
+           ".....BBBBBB.....", "....nn....nn....", "..nn........nn..", "kk............kk"),
+  "cheer2": (".......ww.......", "...f..GGGG..f...", "...B.GGGGGG.B...", "...BBwwwwwwBB...", "....BfeffefB....",
+           ".....ffffff.....", ".....SSSSSS.....", ".....BBBBBB.....", ".....BBBBBB.....", ".....BBBBBB.....",
+           ".....BBBBBB.....", "....nn....nn....", "..nn........nn..", "kk............kk"),
+}
+CLOTH = {"w": (244, 242, 236), "G": (52, 150, 84), "f": (240, 196, 164), "e": (40, 30, 30),
+         "B": (58, 76, 148), "p": (140, 96, 52), "n": (42, 46, 66), "k": (96, 62, 38)}
+SCARF, SCARF_DASHED = (250, 190, 50), (110, 214, 240)
+CELL = 4
+
+
+def climber_sprite(name, scarf, left, ghost=None, scale=1):
+    art = BODY[name]
+    im = Image.new("RGBA", (len(art[0]) * CELL, 14 * CELL))
+    d = ImageDraw.Draw(im)
+    for j, row in enumerate(art):
+        for i, ch in enumerate(row):
+            if ch == ".":
+                continue
+            rgb = ghost or (scarf if ch == "S" else CLOTH[ch])
+            d.rectangle((i * CELL, j * CELL, (i + 1) * CELL - 1, (j + 1) * CELL - 1), fill=rgb + (255,))
+    if scale != 1:
+        im = im.resize((round(im.width * scale), round(im.height * scale)), Image.NEAREST)
+    return im.transpose(Image.FLIP_LEFT_RIGHT) if left else im
+
+
+def _track():
+    door = (1780, drift(HOUSE_X) + 4)
+    wall = 1900
+    k = []                                   # (duration, pose, from, to, arc height, facing left)
+    foot = (1842, drift(1842) - 2)
+    face = 1722                              # against the right side of the "Outils" button
+    k.append((0.75, "run", door, foot, 0, False))                        # grows while he runs
+    k.append((0.18, "crouch", foot, foot, 0, False))
+    k.append((0.45, "jump", foot, (wall, 800), 70, False))               # onto the edge of the screen
+    k.append((0.35, "cling", (wall, 800), (wall, 818), 0, False))
+    k.append((0.60, "jump", (wall, 818), (face, 560), 120, True))        # off the wall, onto the side of Outils
+    k.append((0.35, "cling", (face, 560), (face, 576), 0, True))
+    k.append((0.55, "jump", (face, 576), (wall, 390), 70, False))        # back to the edge, higher
+    k.append((0.35, "cling", (wall, 390), (wall, 406), 0, False))
+    k.append((0.30, "dash", (wall, 406), (1690, 430), 0, True))          # dash left, above Outils
+    k.append((0.25, "jump", (1690, 430), (1650, 486), 22, True))
+    k.append((0.30, "crouch", (1650, 486), (1650, 486), 0, True))
+    k.append((0.55, "run", (1650, 486), (1400, 486), 0, True))
+    k.append((0.55, "jump", (1400, 486), (1225, 486), 105, True))       # Outils -> Jukebox
+    k.append((0.25, "crouch", (1225, 486), (1225, 486), 0, True))
+    k.append((0.40, "run", (1225, 486), (1040, 486), 0, True))
+    k.append((0.75, "jump", (1040, 486), (776, 354), 175, True))        # Jukebox -> "Menu principal"
+    k.append((0.30, "crouch", (776, 354), (776, 354), 0, True))
+    k.append((0.65, "run", (776, 354), (540, 356), 0, True))
+    k.append((0.30, "crouch", (540, 356), (540, 356), 0, False))
+    k.append((0.50, "jump", (540, 356), (585, 205), 45, False))
+    k.append((0.16, "jump", (585, 205), (589, 199), 0, False))          # the beat before the dash
+    k.append((0.32, "dash", (589, 199), (860, 45), 0, False))
+    k.append((0.50, "jump", (860, 45), (746, 100), 45, True))
+    k.append((0.30, "crouch", (746, 100), (746, 100), 0, True))
+    k.append((4.20, "cheer", (746, 100), (746, 100), 0, False))
+    k.append((0.30, "crouch", (746, 100), (746, 100), 0, True))
+    k.append((0.60, "dash", (746, 100), (520, -140), 0, True))
+    return k
+
+
+def _where(sec):
+    past = [at for at in CLIMB_AT if at <= sec]
+    if not past:
+        return None
+    t = sec - past[-1]
+    dashed = False
+    for dur, pose, a, b, arc, left in _track():
+        if t < dur:
+            u = t / dur
+            e = 1 - (1 - u) ** 3 if pose == "dash" else u
+            x = a[0] + (b[0] - a[0]) * e
+            y = a[1] + (b[1] - a[1]) * e - 4 * arc * u * (1 - u)
+            if arc == 0 and pose == "jump" and a[0] == b[0]:           # kick off the wall and come back
+                x -= 150 * math.sin(math.pi * u)
+                left = u < .5
+            return pose, x, y, left, dashed or pose == "dash", u
+        t -= dur
+        dashed = dashed or pose == "dash"
+    return None
+
+
+# a strawberry waits on the last "i" of "principal": he picks it up, it follows him to the logo
+BERRY_AT = (672, 352)
+DOT_AT = (672, 357)                      # the dot of the i, drawn here once the strawberry is gone
+BERRY = ("...l.l...", "..lllll..", ".rrrlrrr.", "rryrrryrr", "rrrrrrrrr", "ryrrryrrd",
+         ".rrrrrrd.", ".rryrrdd.", "..rrrdd..", "...rdd...", "....d....")
+BERRY_INK = {"l": (70, 168, 84), "r": (226, 48, 60), "d": (160, 28, 48), "y": (255, 226, 140)}
+
+
+def _berry_times():
+    """For each pass: when he touches the strawberry, and when he starts cheering."""
+    out = []
+    for at in CLIMB_AT:
+        touch = cheer = None
+        for k in range(int(25 * 60)):
+            p = _where(at + k / 60)
+            if not p:
+                break
+            if touch is None and p[0] == "run" and p[2] < 400 and p[1] <= BERRY_AT[0] + 26:
+                touch = at + k / 60
+            if touch and p[0] == "cheer":
+                cheer = at + k / 60
+                break
+        assert touch and cheer, at
+        out.append((touch, cheer))
+    return out
+
+
+BERRY_TIMES = _berry_times()
+
+
+def berry(f, sec):
+    def draw(cx, cy, alpha=1.0):
+        im = Image.new("RGBA", (9 * 2, 11 * 2))
+        bd = ImageDraw.Draw(im)
+        for j, row in enumerate(BERRY):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    bd.rectangle((i * 2, j * 2, i * 2 + 1, j * 2 + 1), fill=BERRY_INK[ch] + (int(255 * alpha),))
+        f.paste(im, (int(cx) - 9, int(cy) - 11), im)
+    def dot(alpha):
+        m = Image.new("L", (52, 52))
+        ImageDraw.Draw(m).ellipse((6, 6, 46, 46), fill=int(255 * alpha))
+        m = m.resize((13, 13), Image.LANCZOS)
+        f.paste(Image.new("RGB", m.size, (255, 255, 255)), (DOT_AT[0] - 6, DOT_AT[1] - 6), m)
+    d = ImageDraw.Draw(f, "RGBA")
+    period = N * LOOPS / FPS
+    alpha = 1.0
+    for touch, cheer in BERRY_TIMES:
+        if touch <= sec < cheer:                                  # following him, a little behind
+            dot(1)
+            p = _where(sec - 0.22) or _where(sec)
+            draw(p[1] + (30 if p[3] else -30), p[2] - 66 + 4 * math.sin(sec * 7))
+            return
+        gone = (sec - cheer) % period                             # it grows back 8 s later
+        if 0 < gone < 1.1:                                        # collected: a ring of sparkles
+            u = gone / 1.1
+            for k in range(10):
+                r = 14 + 95 * (1 - (1 - u) ** 2)
+                a = k * math.pi / 5 + u
+                px_, py_ = 746 + math.cos(a) * r, 60 + math.sin(a) * r * 0.75
+                col = (255, 120, 130) if k % 2 else (255, 230, 140)
+                d.rectangle((px_, py_, px_ + 6, py_ + 6), fill=col + (int(240 * (1 - u)),))
+        if 0 < gone < 8:
+            dot(1)
+            return
+        if 8 <= gone < 9:
+            alpha = gone - 8
+            dot(1 - alpha)
+    draw(BERRY_AT[0], BERRY_AT[1] + 2 * math.sin(sec * math.pi), alpha)
+
+
+def climber(f, sec):
+    now = _where(sec)
+    door_t = min((sec - at for at in CLIMB_AT), key=abs)
+    if -0.35 < door_t < 0.9:                                           # the door opens on the warm light
+        b = drift(HOUSE_X)
+        g = Image.new("RGB", (12, 17), (255, 205, 120))
+        a = int(230 * min(1, (door_t + .35) / .3, (0.9 - door_t) / .3))
+        f.paste(g, (HOUSE_X + 13, int(b) - 17), Image.new("L", g.size, a))
+    if not now:
+        return
+    pose, x, y, left, dashed, u = now
+    name = {"run": "run1" if int(sec * 9) % 2 else "run2", "cheer": "cheer1" if int(sec * 3) % 2 else "cheer2",
+            "dash": "jump"}.get(pose, pose)
+    scarf = SCARF_DASHED if dashed else SCARF
+    grow = min(1, (sec - max(at for at in CLIMB_AT if at <= sec)) / 0.75)
+    sc = 0.34 + 0.66 * grow * grow * (3 - 2 * grow)
+    d = ImageDraw.Draw(f, "RGBA")
+    if pose == "dash":
+        for k, al in ((3, 55), (2, 95), (1, 150)):
+            p = _where(sec - k * 0.045)
+            if p and p[0] == "dash":
+                gh = climber_sprite(name, scarf, left, ghost=SCARF_DASHED)
+                gh.putalpha(gh.getchannel("A").point(lambda v, al=al: v * al // 255))
+                f.paste(gh, (int(p[1]) - 20, int(p[2]) - 56), gh)
+    # scarf tail, trailing behind the movement
+    past = [_where(sec - k * 0.045) for k in range(1, 7)]
+    back = 1 if left else -1
+    for k, p in enumerate(past):
+        if not p:
+            break
+        sx = x + (p[1] - x) * 0.55 - back * -1 * (6 + k * 6) * sc
+        sy = y - 28 * sc + (p[2] - y) * 0.55 + 4 * sc * math.sin(sec * 9 - k)
+        sx, sy = sx // CELL * CELL, sy // CELL * CELL
+        d.rectangle((sx, sy, sx + max(2, 2 * CELL * sc) - 1, sy + max(1, CELL * sc) - 1), fill=scarf + (240 - k * 34,))
+    if pose == "crouch" and u < .6:                                    # a puff of snow
+        for s_ in (-1, 1):
+            r = 6 + 34 * u
+            d.ellipse((x + s_ * r - 7, y - 8, x + s_ * r + 7, y + 2), fill=(230, 238, 240, int(120 * (1 - u / .6))))
+    if pose == "cheer":
+        for k in range(7):
+            ph = (sec * .9 + k / 7) % 1
+            ang = k * 0.9 - 3.6
+            px_ = x + math.cos(ang) * (40 + 55 * ph)
+            py_ = y - 42 + math.sin(ang) * (30 + 40 * ph)
+            d.rectangle((px_, py_, px_ + CELL, py_ + CELL), fill=(250, 220, 130, int(230 * (1 - ph))))
+    spr = climber_sprite(name, scarf, left, scale=sc)
+    f.paste(spr, (int(x) - spr.width // 2, int(y) - spr.height), spr)
+
+
 def flake(r, alpha):
     s = int(r * 6) + 2
     m = Image.new("L", (s, s))
@@ -271,8 +510,8 @@ def flake(r, alpha):
     return m.filter(ImageFilter.GaussianBlur(r * 0.55))
 
 
-def frames(img, start=0, count=N * LOOPS):
-    sprite = santa_sprite()
+def frames(img, start=0, count=N * LOOPS, menu=True, period=N):
+    sprites = [santa_sprite(i) for i in range(4)]
     rng = random.Random(12)
     span = H + 60
     flakes = []
@@ -282,10 +521,14 @@ def frames(img, start=0, count=N * LOOPS):
                            turns, rng.uniform(8, 30), rng.randint(1, 2), rng.uniform(0, 6.283)))
     white = {}
     for n in range(start, start + count):
-        t = (n % N) / N
+        t = (n % period) / period
         f = img.copy()
-        santa(f, sprite, n / FPS)
-        smoke(f, t)
+        if menu:
+            santa(f, sprites, n / FPS)
+            berry(f, n / FPS)
+            climber(f, n / FPS)
+        if menu:
+            smoke(f, t)
         for m, x0, y0, turns, sway, sf, ph in flakes:
             y = (y0 + turns * span * t) % span - 30
             x = (x0 + sway * math.sin(6.283 * sf * t + ph)) % W
@@ -321,11 +564,15 @@ if __name__ == "__main__":
     base = img.crop((1520, 640, 1920, 1040)).convert("RGBA")
     make_icons.OUT = DST
     make_icons.cover(glow_rgba=(200, 40, 44, 150), base=base)
-    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-        "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "24",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", os.path.join(DST, "[bg-main]noel.mp4")], stdin=subprocess.PIPE)
-    for f in frames(img):
-        enc.stdin.write(f.tobytes())
-    enc.stdin.close()
-    assert enc.wait() == 0
+    for name, menu in (("[bg-main]noel.mp4", False), ("[bg-main]noel-menu.mp4", True)):
+        enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "24",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", os.path.join(DST, name)], stdin=subprocess.PIPE)
+        # the other screens: only the night and the snowflakes, on a short loop
+        short = 12 * FPS
+        video = frames(img) if menu else frames(scene(landscape=False), count=short, menu=False, period=short)
+        for f in video:
+            enc.stdin.write(f.tobytes())
+        enc.stdin.close()
+        assert enc.wait() == 0
     print(f"Noel -> {DST}")
