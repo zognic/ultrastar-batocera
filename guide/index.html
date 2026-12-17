@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UltraStar Karaoké · Batocera</title><style>
+:root{--bg:#120d1f;--card:#1d1530;--tx:#f3eefb;--mu:#b9aad2;--ac:#c34be0;--line:#35264f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#3d2178 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#5a1f45 0,transparent 55%),var(--bg);color:var(--tx);font:17px/1.6 Inter,system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:0 20px 80px}
+header{text-align:center;padding:56px 0 28px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.1;margin:0;background:linear-gradient(90deg,#8b5cf6,#ec4899,#38bdf8);-webkit-background-clip:text;color:transparent}
+header p{color:var(--mu);font-size:20px;margin:14px 0 0}
+.lang{position:absolute;top:16px;right:20px}
+a{color:#e9a6f5}
+nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 40px}
+nav a{padding:8px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--tx);text-decoration:none}
+nav a:hover{border-color:var(--ac)}
+img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+section{margin-top:64px;scroll-margin-top:16px}
+h2{font-size:28px;margin:0 0 6px}
+section>p.sub{color:var(--mu);margin:0 0 24px}
+.step{display:grid;grid-template-columns:42px 1fr;gap:14px;margin-top:32px}
+.n{width:42px;height:42px;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-weight:700}
+.step h3{margin:6px 0 8px;font-size:20px}
+.step p{margin:0 0 14px;color:var(--mu)}
+.step b{color:var(--tx)}
+code{background:var(--card);padding:1px 6px;border-radius:6px;font-size:.9em}
+.note{margin-top:28px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:10px;padding:14px 18px;color:var(--mu)}
+footer{margin-top:72px;text-align:center;color:var(--mu);font-size:15px}
+@media(max-width:600px){.step{grid-template-columns:1fr}}
+</style>
+<a class="lang" href="fr.html">Français</a>
+<main><header><h1>UltraStar Karaoké</h1><p>Karaoke on your TV, with Batocera and a gamepad</p></header>
+<img src="img/menu.jpg" alt="UltraStar Deluxe, Neon">
+<nav style="margin-top:28px"><a href="#install">Install</a><a href="#sing">Sing</a><a href="#syncer">Add songs</a><a href="#settings">Settings</a></nav><section id="install"><h2>Install</h2><p class="sub">5 minutes, no command to type.</p><div class="step"><div class="n">1</div><div><h3>Copy the file</h3><p>Download <a href="https://raw.githubusercontent.com/zognic/ultrastar-batocera/main/service/ultrastar">the <code>ultrastar</code> file</a> (no extension) and copy it into <code>system/services/</code> on the Batocera network share.</p></div></div><div class="step"><div class="n">2</div><div><h3>Turn the service on</h3><p>Set <b>Main menu → System settings → Services → ULTRASTAR</b> to On.</p><img src="img/service.jpg" alt="Turn the service on" loading="lazy"></div></div><div class="step"><div class="n">3</div><div><h3>Restart</h3><p>Wait a few minutes: the <b>Karaoké</b> system appears, with UltraStar Deluxe and an example song.</p></div></div></section><section id="sing"><h2>Sing</h2><p class="sub">Everything works with a gamepad. The screenshots show UltraStar in French; the language is one of the options.</p><div class="step"><div class="n">1</div><div><h3>Choose who sings</h3><p>Start <b>UltraStar Deluxe</b>, then <b>Sing</b>. Name, avatar, colour and difficulty.</p><img src="img/player.jpg" alt="Choose who sings" loading="lazy"></div></div><div class="step"><div class="n">2</div><div><h3>Choose a song</h3><p>L1 / R1 jump from letter to letter, Select opens the playlists.</p><img src="img/songlist.jpg" alt="Choose a song" loading="lazy"></div></div><div class="step"><div class="n">3</div><div><h3>Sing</h3><p>Follow the note bars. Start pauses, L2 / R2 go back or forward 5 seconds.</p><img src="img/sing.jpg" alt="Sing" loading="lazy"></div></div><div class="step"><div class="n">4</div><div><h3>See your score</h3><p>From “Tone Deaf” to “Ultrastar”.</p><img src="img/score.jpg" alt="See your score" loading="lazy"></div></div></section><section id="syncer"><h2>Add songs</h2><p class="sub">From the TV, with USDB Syncer (optional).</p><div class="note">Already have UltraStar songs? Copy their folders into <code>roms/karaoke</code>, that’s all.</div><div class="step"><div class="n">1</div><div><h3>Turn on the downloader</h3><p>In the Karaoké system: <b>Select → Advanced system options → Song downloader → USDB Syncer → On</b>. Restart and wait a few minutes.</p><img src="img/syncer-option.jpg" alt="Turn on the downloader" loading="lazy"></div></div><div class="step"><div class="n">2</div><div><h3>Search and download</h3><p>Start <b>USDB Syncer — Add songs</b>. Log in with a free <a href="https://usdb.animux.de">usdb.animux.de</a> account (<b>USDB → USDB Login</b>, keyboard needed), search for a song, then <b>Download</b>.</p><img src="img/syncer.jpg" alt="Search and download" loading="lazy"></div></div><div class="note">YouTube blocks after many downloads in a row: go a few songs at a time. Most songs are protected by copyright, you are responsible for what you download.</div></section><section id="settings"><h2>Settings</h2><p class="sub">No config file to open.</p><div class="step"><div class="n">1</div><div><h3>Karaoké options</h3><p>In the Karaoké system: <b>Select → Advanced system options</b>. Language, difficulty, theme, microphone, gamepad layout…</p><img src="img/options.jpg" alt="Karaoké options" loading="lazy"></div></div><div class="step"><div class="n">2</div><div><h3>Songs directly in EmulationStation</h3><p><b>Songs → Songs in the list → On</b>, then restart (twice the first time). Each song becomes a game: pick it, choose who sings, sing.</p><img src="img/songs-option.jpg" alt="Songs directly in EmulationStation" loading="lazy"></div></div></section><footer><a href="https://github.com/zognic/ultrastar-batocera">GitHub</a> · <a href="https://github.com/zognic/ultrastar-batocera/tree/main/docs/en">Full documentation</a></footer></main></html>

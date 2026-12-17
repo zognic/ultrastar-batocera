@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UltraStar Karaoké · Batocera</title><style>
+:root{--bg:#120d1f;--card:#1d1530;--tx:#f3eefb;--mu:#b9aad2;--ac:#c34be0;--line:#35264f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#3d2178 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#5a1f45 0,transparent 55%),var(--bg);color:var(--tx);font:17px/1.6 Inter,system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:0 20px 80px}
+header{text-align:center;padding:56px 0 28px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.1;margin:0;background:linear-gradient(90deg,#8b5cf6,#ec4899,#38bdf8);-webkit-background-clip:text;color:transparent}
+header p{color:var(--mu);font-size:20px;margin:14px 0 0}
+.lang{position:absolute;top:16px;right:20px}
+a{color:#e9a6f5}
+nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 40px}
+nav a{padding:8px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--tx);text-decoration:none}
+nav a:hover{border-color:var(--ac)}
+img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+section{margin-top:64px;scroll-margin-top:16px}
+h2{font-size:28px;margin:0 0 6px}
+section>p.sub{color:var(--mu);margin:0 0 24px}
+.step{display:grid;grid-template-columns:42px 1fr;gap:14px;margin-top:32px}
+.n{width:42px;height:42px;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-weight:700}
+.step h3{margin:6px 0 8px;font-size:20px}
+.step p{margin:0 0 14px;color:var(--mu)}
+.step b{color:var(--tx)}
+code{background:var(--card);padding:1px 6px;border-radius:6px;font-size:.9em}
+.note{margin-top:28px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:10px;padding:14px 18px;color:var(--mu)}
+footer{margin-top:72px;text-align:center;color:var(--mu);font-size:15px}
+@media(max-width:600px){.step{grid-template-columns:1fr}}
+</style>
+<a class="lang" href="index.html">English</a>
+<main><header><h1>UltraStar Karaoké</h1><p>Le karaoké sur votre télé, avec Batocera et une manette</p></header>
+<img src="img/menu.jpg" alt="UltraStar Deluxe, Neon">
+<nav style="margin-top:28px"><a href="#installer">Installer</a><a href="#chanter">Chanter</a><a href="#syncer">Ajouter des chansons</a><a href="#reglages">Régler</a></nav><section id="installer"><h2>Installer</h2><p class="sub">5 minutes, sans taper de commande.</p><div class="step"><div class="n">1</div><div><h3>Copier le fichier</h3><p>Téléchargez <a href="https://raw.githubusercontent.com/zognic/ultrastar-batocera/main/service/ultrastar">le fichier <code>ultrastar</code></a> (sans extension) et copiez-le dans <code>system/services/</code> sur le partage réseau de Batocera.</p></div></div><div class="step"><div class="n">2</div><div><h3>Activer le service</h3><p><b>Main menu → System settings → Services → ULTRASTAR</b> sur On.</p><img src="img/service.jpg" alt="Activer le service" loading="lazy"></div></div><div class="step"><div class="n">3</div><div><h3>Redémarrer</h3><p>Patientez quelques minutes : le système <b>Karaoké</b> apparaît, avec UltraStar Deluxe et une chanson d’exemple.</p></div></div></section><section id="chanter"><h2>Chanter</h2><p class="sub">Tout se fait à la manette.</p><div class="step"><div class="n">1</div><div><h3>Choisir qui chante</h3><p>Lancez <b>UltraStar Deluxe</b>, puis <b>Chanter</b>. Prénom, avatar, couleur et difficulté.</p><img src="img/player.jpg" alt="Choisir qui chante" loading="lazy"></div></div><div class="step"><div class="n">2</div><div><h3>Choisir une chanson</h3><p>L1 / R1 sautent de lettre en lettre, Select ouvre les playlists.</p><img src="img/songlist.jpg" alt="Choisir une chanson" loading="lazy"></div></div><div class="step"><div class="n">3</div><div><h3>Chanter</h3><p>Suivez les barres de notes. Start met en pause, L2 / R2 reculent ou avancent de 5 secondes.</p><img src="img/sing.jpg" alt="Chanter" loading="lazy"></div></div><div class="step"><div class="n">4</div><div><h3>Voir son score</h3><p>De « Casserole » à « Ultrastar ».</p><img src="img/score.jpg" alt="Voir son score" loading="lazy"></div></div></section><section id="syncer"><h2>Ajouter des chansons</h2><p class="sub">Depuis la télé, avec USDB Syncer (facultatif).</p><div class="note">Vous avez déjà des chansons UltraStar ? Copiez leurs dossiers dans <code>roms/karaoke</code>, c’est tout.</div><div class="step"><div class="n">1</div><div><h3>Activer le téléchargeur</h3><p>Dans le système Karaoké : <b>Select → Advanced system options → Song downloader → USDB Syncer → On</b>. Redémarrez et patientez quelques minutes.</p><img src="img/syncer-option.jpg" alt="Activer le téléchargeur" loading="lazy"></div></div><div class="step"><div class="n">2</div><div><h3>Chercher et télécharger</h3><p>Lancez <b>USDB Syncer — Add songs</b>. Connectez-vous avec un compte gratuit <a href="https://usdb.animux.de">usdb.animux.de</a> (<b>USDB → USDB Login</b>, clavier nécessaire), cherchez une chanson, puis <b>Download</b>.</p><img src="img/syncer.jpg" alt="Chercher et télécharger" loading="lazy"></div></div><div class="note">YouTube bloque après beaucoup de téléchargements d’affilée : allez-y par petits lots. La plupart des chansons sont protégées par le droit d’auteur, vous êtes responsable de ce que vous téléchargez.</div></section><section id="reglages"><h2>Régler</h2><p class="sub">Sans ouvrir de fichier de configuration.</p><div class="step"><div class="n">1</div><div><h3>Les options du Karaoké</h3><p>Dans le système Karaoké : <b>Select → Advanced system options</b>. Langue, difficulté, thème, micro, disposition de la manette…</p><img src="img/options.jpg" alt="Les options du Karaoké" loading="lazy"></div></div><div class="step"><div class="n">2</div><div><h3>Les chansons directement dans EmulationStation</h3><p><b>Songs → Songs in the list → On</b>, puis redémarrez (deux fois la première fois). Chaque chanson devient un jeu : on la choisit, on choisit qui chante, on chante.</p><img src="img/songs-option.jpg" alt="Les chansons directement dans EmulationStation" loading="lazy"></div></div></section><footer><a href="https://github.com/zognic/ultrastar-batocera/blob/main/README.fr.md">GitHub</a> · <a href="https://github.com/zognic/ultrastar-batocera/tree/main/docs/fr">Documentation complète</a></footer></main></html>
