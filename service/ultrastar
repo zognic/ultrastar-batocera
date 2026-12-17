@@ -777,6 +777,79 @@ move_tools() {
     return 0
 }
 
+# list_tools on|off: with the songs in the list, UltraStar Deluxe and USDB Syncer are the first two entries,
+# named with a leading underscore (the sort name puts them first). UltraStar is made a favorite once.
+list_tools() {
+    local gl=$ROMS/gamelist.xml mode=$1 out
+    [ -f "$gl" ] || return 0
+    out=$(python3 -I - "$gl" "$mode" "$CFG/favorite-set" check <<'EOF'
+import os, sys, xml.etree.ElementTree as ET
+gl, mode, marker, step = sys.argv[1:5]
+TOOLS = {"UltraStar Deluxe.sh": ("UltraStar Deluxe", "!01"), "USDB Syncer.sh": ("USDB Syncer — Add songs", "!02")}
+tree = ET.parse(gl)
+changed = False
+def put(g, tag, value):
+    global changed
+    e = g.find(tag)
+    if value is None:
+        if e is not None: g.remove(e); changed = True
+    elif e is None or e.text != value:
+        (e if e is not None else ET.SubElement(g, tag)).text = value; changed = True
+for g in tree.getroot().findall("game"):
+    path = (g.findtext("path") or "").strip()
+    file = path[2:] if path.startswith("./") else path
+    if file not in TOOLS: continue
+    plain, sort = TOOLS[file]
+    short = "_" + file[:-3]
+    name = g.findtext("name") or ""
+    if mode == "on":
+        if name in (plain, short, ""): put(g, "name", short)
+        put(g, "sortname", sort)
+        if file == "UltraStar Deluxe.sh" and not os.path.exists(marker):
+            put(g, "favorite", "true")
+    else:
+        if name == short: put(g, "name", plain)
+        if g.findtext("sortname") == sort: put(g, "sortname", None)
+if changed: print("changed")
+EOF
+    )
+    [ "$out" = changed ] || return 0
+    # EmulationStation writes back the gamelist it holds in memory: let it do so first, then write
+    curl -s -o /dev/null --max-time 30 http://localhost:1234/reloadgames && sleep 5
+    mkdir -p "$CFG/backups" && cp -a "$gl" "$CFG/backups/gamelist-$(date +%Y%m%d-%H%M%S).xml"
+    python3 -I - "$gl" "$mode" "$CFG/favorite-set" <<'EOF' || return 1
+import os, sys, xml.etree.ElementTree as ET
+gl, mode, marker = sys.argv[1:4]
+TOOLS = {"UltraStar Deluxe.sh": ("UltraStar Deluxe", "!01"), "USDB Syncer.sh": ("USDB Syncer — Add songs", "!02")}
+tree = ET.parse(gl)
+def put(g, tag, value):
+    e = g.find(tag)
+    if value is None:
+        if e is not None: g.remove(e)
+    else:
+        (e if e is not None else ET.SubElement(g, tag)).text = value
+for g in tree.getroot().findall("game"):
+    path = (g.findtext("path") or "").strip()
+    file = path[2:] if path.startswith("./") else path
+    if file not in TOOLS: continue
+    plain, sort = TOOLS[file]
+    short = "_" + file[:-3]
+    name = g.findtext("name") or ""
+    if mode == "on":
+        if name in (plain, short, ""): put(g, "name", short)
+        put(g, "sortname", sort)
+        if file == "UltraStar Deluxe.sh" and not os.path.exists(marker):
+            put(g, "favorite", "true"); open(marker, "w").close()
+    else:
+        if name == short: put(g, "name", plain)
+        if g.findtext("sortname") == sort: put(g, "sortname", None)
+tree.write(gl + ".tmp", encoding="utf-8", xml_declaration=True)
+os.replace(gl + ".tmp", gl)
+EOF
+    log "tools in the list: $mode"
+    reload_es
+}
+
 songs_on() {
     local sys=$ESDIR/es_systems_ultrastar.cfg tmp k
     if [ ! -x "$SONG_APP" ]; then log "songs in the list: waiting for the UltraStar build with -song"; return 1; fi
@@ -794,7 +867,9 @@ songs_on() {
     for k in emulator core; do
         [ "$(batocera-settings-get "karaoke.$k" 2>/dev/null)" = sh ] && batocera-settings-set "karaoke.$k" ultrastar
     done
-    move_tools in
+    # up to v1.12.0 the two tools were moved into Outils/
+    move_tools out
+    list_tools on
     # USDB Syncer is not UltraStar: it keeps the sh emulator, and so none of the songs' pad-to-key
     for k in emulator core; do
         [ -n "$(batocera-settings-get "karaoke[\"USDB Syncer.sh\"].$k" 2>/dev/null)" ] \
@@ -817,6 +892,7 @@ songs_off() {
     fi
     rm -f "$SONG_FEATURES"
     move_tools out
+    list_tools off
     for k in emulator core; do
         [ "$(batocera-settings-get "karaoke.$k" 2>/dev/null)" = ultrastar ] && batocera-settings-set "karaoke.$k" sh
     done
