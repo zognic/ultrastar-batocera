@@ -39,12 +39,11 @@ Pick a song in the list, choose who sings, sing, and you are back in the list.
 1. **Game settings → Per system advanced configuration → Karaoké → Songs → Songs in the list → On**
 2. Restart Batocera. **The first time, restart twice** (the service downloads an UltraStar build in between,
    internet needed).
-3. To avoid one folder per song: **Select → View options → Show folders → only if multiple games**.
 
 Good to know:
 
 - On the "who sings" screen: **left / right** picks a name, **A** starts, **B** goes back.
-- UltraStar Deluxe and USDB Syncer move into an **Outils** folder.
+- UltraStar Deluxe and USDB Syncer are the first two entries, and the songs' folders are not shown.
 - A song with no audio is hidden. A song you add appears after a restart.
 - This uses an [unofficial UltraStar build](https://github.com/zognic/USDX/releases), next to the official one.
   Turn the option off and everything goes back to how it was.

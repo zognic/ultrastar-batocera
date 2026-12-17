@@ -39,12 +39,11 @@ On choisit une chanson dans la liste, on choisit qui chante, on chante, et on re
 1. **Options des jeux → Options avancées par système → Karaoké → Songs → Songs in the list → On**
 2. Redémarrez Batocera. **La première fois, redémarrez deux fois** (le service télécharge une version d'UltraStar
    entre les deux, internet nécessaire).
-3. Pour éviter un dossier par chanson : **Select → Options d'affichage → Afficher les dossiers → seulement s'il y a plusieurs jeux**.
 
 Bon à savoir :
 
 - Sur l'écran « qui chante » : **gauche / droite** choisit un prénom, **A** lance, **B** revient.
-- UltraStar Deluxe et USDB Syncer se rangent dans un dossier **Outils**.
+- UltraStar Deluxe et USDB Syncer sont les deux premières entrées, et les dossiers des chansons ne sont pas affichés.
 - Une chanson sans audio est masquée. Une chanson ajoutée apparaît après un redémarrage.
 - Cela utilise une [version non officielle d'UltraStar](https://github.com/zognic/USDX/releases), à côté de l'officielle.
   Désactivez l'option et tout revient comme avant.

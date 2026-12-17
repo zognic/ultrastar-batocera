@@ -850,6 +850,29 @@ EOF
     reload_es
 }
 
+# list_folders on|off: with the songs in the list, the songs' folders are not shown. Set once, so that
+# another choice made in EmulationStation's view options is kept.
+list_folders() {
+    local f=$ESDIR/es_settings.cfg key=karaoke.FolderViewMode marker=$CFG/folders-hidden
+    local never="<string name=\"$key\" value=\"never\" />"
+    [ -f "$f" ] && grep -q "</config>\|<string " "$f" || return 0
+    if [ "$1" = on ]; then
+        [ -e "$marker" ] && return 0
+        if grep -q "name=\"$key\"" "$f"; then
+            sed -i "s|<string name=\"$key\" value=\"[^\"]*\" */>|$never|" "$f"
+        elif grep -q "</config>" "$f"; then
+            sed -i "s|</config>|\t$never\n</config>|" "$f"
+        else
+            echo "$never" >> "$f"
+        fi
+        grep -qF "$never" "$f" && touch "$marker" && log "songs in the list: folders not shown"
+    elif [ -e "$marker" ]; then
+        sed -i "\|$never|d" "$f"
+        rm -f "$marker"
+    fi
+    return 0
+}
+
 songs_on() {
     local sys=$ESDIR/es_systems_ultrastar.cfg tmp k
     if [ ! -x "$SONG_APP" ]; then log "songs in the list: waiting for the UltraStar build with -song"; return 1; fi
@@ -870,6 +893,7 @@ songs_on() {
     # up to v1.12.0 the two tools were moved into Outils/
     move_tools out
     list_tools on
+    list_folders on
     # USDB Syncer is not UltraStar: it keeps the sh emulator, and so none of the songs' pad-to-key
     for k in emulator core; do
         [ -n "$(batocera-settings-get "karaoke[\"USDB Syncer.sh\"].$k" 2>/dev/null)" ] \
@@ -893,6 +917,7 @@ songs_off() {
     rm -f "$SONG_FEATURES"
     move_tools out
     list_tools off
+    list_folders off
     for k in emulator core; do
         [ "$(batocera-settings-get "karaoke.$k" 2>/dev/null)" = ultrastar ] && batocera-settings-set "karaoke.$k" sh
     done
