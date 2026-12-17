@@ -5,7 +5,7 @@
 Karaoke on the TV, with a gamepad. This service adds a **Karaoké** system to Batocera: it installs
 [UltraStar Deluxe](https://github.com/UltraStar-Deluxe/USDX), sets it up and keeps it up to date.
 
-*[Version française](README.fr.md)*
+**[📖 Illustrated guide](https://zognic.github.io/ultrastar-batocera/guide/)** · *[Version française](README.fr.md)*
 
 ![Neon theme main menu](screenshots/menu-principal.png)
 
