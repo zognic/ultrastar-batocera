@@ -70,6 +70,7 @@ mapped_keys = {"usdx_showscores": ("Game", "ShowScores"), "usdx_onsongclick": ("
                "usdx_quit_confirm": ("Advanced", "AskbeforeDel")}
 # theme, skin, colour scheme (None: leave the colour as it is)
 themes = {"neon": ("Neon", "Nuit", "Violet"), "carbon": ("Carbon", "Fibre", "Red"),
+          "noel": ("Noel", "Sapin", "Red"),
           "modern": ("Modern", "Blue", None), "deluxe": ("Deluxe", "Blue", None)}
 
 def current_theme():
@@ -98,7 +99,7 @@ for k, v in opts.items():
         changes.append((*mapped_keys[k], mapped[k][v]))
     elif k == "usdx_theme" and v in themes:
         theme, skin, color = themes[v]
-        if v in ("neon", "carbon") and not os.path.exists(os.path.join(CFG, "themes", theme + ".ini")):
+        if v in ("neon", "carbon", "noel") and not os.path.exists(os.path.join(CFG, "themes", theme + ".ini")):
             continue
         changes += [("Themes", "Theme", theme), ("Themes", "Skin", skin)]
         # the theme's colour only when the theme changes: a colour chosen afterwards in UltraStar is kept
@@ -185,7 +186,7 @@ print("USDX_DMD_SYNC=" + ("timing" if opts.get("usdx_dmd_sync") == "timing" else
 
 # --- gamepad layout
 layout = opts.get("usdx_pad_layout", "xbox")
-theme_dirs = [os.path.join(CFG, "themes", t) for t in ("Neon", "Carbon")]
+theme_dirs = [os.path.join(CFG, "themes", t) for t in ("Neon", "Carbon", "Noel")]
 # help icons: confirm (A), back (B) and song menu (Y, which UltraStar maps to the M key)
 def set_icons(confirm, back, menu):
     for theme_dir in theme_dirs:

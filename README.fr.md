@@ -10,7 +10,7 @@ Un karaoké sur la télé, à la manette. Ce service ajoute un système **Karaok
 ![Menu principal du thème Neon](screenshots/menu-principal.png)
 
 - Tout se joue à la manette, les options sont dans les menus d'EmulationStation
-- Deux thèmes pour la télé en 16/9, Neon et Carbon
+- Trois thèmes pour la télé en 16/9 : Neon, Carbon et Noël
 - Vos chansons peuvent apparaître directement dans EmulationStation, comme des jeux
 - En option : télécharger des chansons depuis la télé, paroles sur un DMD
 

@@ -10,7 +10,7 @@ Karaoke on the TV, with a gamepad. This service adds a **Karaoké** system to Ba
 ![Neon theme main menu](screenshots/menu-principal.png)
 
 - Played entirely with a gamepad, options in the EmulationStation menus
-- Two themes made for 16:9 TVs, Neon and Carbon
+- Three themes made for 16:9 TVs: Neon, Carbon and Noël (Christmas)
 - Your songs can show up directly in EmulationStation, like games
 - Optional: download songs from the TV, lyrics on a DMD
 

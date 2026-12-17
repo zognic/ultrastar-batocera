@@ -9,10 +9,10 @@
 #   /userdata/system/services/ultrastar update   -> look for a new UltraStar AppImage and USDB Syncer
 #   /userdata/system/services/ultrastar syncer   -> install / update USDB Syncer now
 #   /userdata/system/services/ultrastar example  -> install the example song (public domain)
-#   /userdata/system/services/ultrastar theme    -> reinstall the Neon and Carbon themes from the latest release
+#   /userdata/system/services/ultrastar theme    -> reinstall the Neon, Carbon and Noël themes from the latest release
 #
 # Copying this single file to a Batocera machine is enough: on first start it downloads the latest
-# release of the repository (EmulationStation files, launcher, Neon and Carbon themes) and the UltraStar AppImage.
+# release of the repository (EmulationStation files, launcher, Neon, Carbon and Noël themes) and the UltraStar AppImage.
 # USDB Syncer (song downloader) is optional and only installed when it is turned on.
 # After that, at every boot, it only writes in its log that a newer release exists, without
 # installing it. To install new releases automatically: karaoke.autoupdate=1 in batocera.conf
@@ -31,7 +31,7 @@
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.11.0
+SERVICE_VERSION=v1.12.0
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
@@ -603,7 +603,7 @@ theme_differs() {
     return 1
 }
 
-# themes of an extracted release (Neon, Carbon): a missing theme is installed; with force=1 an
+# themes of an extracted release (Neon, Carbon, Noel): a missing theme is installed; with force=1 an
 # installed one is replaced too, backed up first, and only when it differs (an identical theme is
 # neither backed up nor copied again). Other themes in themes/ are never touched.
 install_theme_from() {
@@ -846,7 +846,7 @@ status() {
     echo "service            : $SERVICE_VERSION"
     echo "installed release  : $(installed_version || true)"
     echo "latest release     : ${tag:-unknown (GitHub unreachable)}"
-    echo "themes             : Neon $([ -e "$CFG/themes/Neon.ini" ] && echo installed || echo missing), Carbon $([ -e "$CFG/themes/Carbon.ini" ] && echo installed || echo missing)"
+    echo "themes             : Neon $([ -e "$CFG/themes/Neon.ini" ] && echo installed || echo missing), Carbon $([ -e "$CFG/themes/Carbon.ini" ] && echo installed || echo missing), Noël $([ -e "$CFG/themes/Noel.ini" ] && echo installed || echo missing)"
     echo "UltraStar AppImage : $(cat "$CFG/appimage.version" 2>/dev/null || echo missing)"
     echo "USDB Syncer        : $(syncer_status)"
     echo "log                : $LOG"

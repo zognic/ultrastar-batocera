@@ -3,7 +3,7 @@
 #   ultrastar-batocera.tar.gz   : everything the service installs (downloaded by the service):
 #                                 VERSION, service/ultrastar, batocera/ (EmulationStation files, launcher,
 #                                 options script), syncer/ (USDB Syncer launcher, add-ons, keys,
-#                                 game entry), themes/ (Neon, Carbon), fonts/, media/
+#                                 game entry), themes/ (Neon, Carbon, Noel), fonts/, media/
 #   ultrastar-neon-theme.tar.gz : theme only (themes/, fonts/, media/), for services v1.0.x
 #   ultrastar-standalone        : the service with ultrastar-batocera.tar.gz built in (offline install)
 # Usage: tools/build-release.sh v1.1.0   (from the repository root)
@@ -34,6 +34,13 @@ n, c = (open(f"theme/themes/{x}.ini", encoding="utf-8").read() for x in ("Neon",
 c = c.replace("Tex = NeonLogo\nColor = ColorDark\nType = Colorized", "Tex = NeonLogo\nColor = White\nType = Transparent")
 files = lambda d, skin: sorted(f for f in os.listdir(f"theme/themes/{d}") if f != skin)
 sys.exit(strip(n) != strip(c) or files("Neon", "Nuit.ini") != files("Carbon", "Fibre.ini"))
+PY
+
+# Noel is generated from Neon too (tools/make_noel.py), with a video in place of the menu background
+python3 - <<'PY' || { echo "the Noel theme is out of date: run python3 tools/make_noel.py" >&2; exit 1; }
+import os, sys
+files = lambda d, out: {f for f in os.listdir(f"theme/themes/{d}") if f not in out}
+sys.exit(files("Neon", {"Nuit.ini", "[bg-main]neon.jpg"}) != files("Noel", {"Sapin.ini", "[bg-main]noel.mp4"}))
 PY
 
 rm -rf dist && mkdir -p dist/stage
