@@ -1,5 +1,5 @@
 #!/bin/bash
-# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.8.0
+# Batocera service "ultrastar": Karaoké system (UltraStar Deluxe + USDB Syncer) — v1.12.2
 # Repository: https://github.com/zognic/ultrastar-batocera
 #
 #   batocera-services enable ultrastar   -> run at every boot
@@ -31,7 +31,7 @@
 # Nothing is ever deleted or overwritten except the files installed by this service.
 
 umask 022
-SERVICE_VERSION=v1.12.1
+SERVICE_VERSION=v1.12.2
 CFG=/userdata/system/configs/ultrastar
 ROMS=/userdata/roms/karaoke
 ESDIR=/userdata/system/configs/emulationstation
