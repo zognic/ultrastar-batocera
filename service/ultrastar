@@ -897,10 +897,14 @@ songs_on() {
     move_tools out
     list_tools on
     list_folders on
-    # USDB Syncer is not UltraStar: it keeps the sh emulator, and so none of the songs' pad-to-key
+    # The ultrastar emulator runs a .sh as the sh emulator does, so USDB Syncer needs no override of its own.
+    # Older versions wrote karaoke["USDB Syncer.sh"].emulator/core=sh: sh is not an emulator of the system any
+    # more, batocera-launch refuses it (UnknownEmulator, status 203). Only these two lines are removed.
     for k in emulator core; do
-        [ -n "$(batocera-settings-get "karaoke[\"USDB Syncer.sh\"].$k" 2>/dev/null)" ] \
-            || batocera-settings-set "karaoke[\"USDB Syncer.sh\"].$k" sh
+        if [ "$(batocera-settings-get "karaoke[\"USDB Syncer.sh\"].$k" 2>/dev/null)" = sh ]; then
+            sed -i "/^karaoke\[\"USDB Syncer\.sh\"\]\.$k=sh\$/d" /userdata/system/batocera.conf \
+                && log "batocera.conf: removed karaoke[\"USDB Syncer.sh\"].$k=sh (not valid with the songs in the list)"
+        fi
     done
     # pad-to-key for the songs: the same keys as UltraStar's own entry
     mkdir -p /userdata/system/configs/evmapy
