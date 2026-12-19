@@ -45,7 +45,7 @@ Bon à savoir :
 - Sur l'écran « qui chante » : **gauche / droite** choisit un prénom, **A** lance, **B** revient.
 - UltraStar Deluxe et USDB Syncer sont les deux premières entrées, et les dossiers des chansons ne sont pas affichés.
 - Une chanson sans audio est masquée. Une chanson ajoutée apparaît après un redémarrage.
-- Cela utilise une [version non officielle d'UltraStar](https://github.com/zognic/USDX/releases), à côté de l'officielle.
+- Cela demande une [version modifiée d'UltraStar](https://github.com/zognic/USDX/releases), installée par le service (voir plus bas).
   Désactivez l'option et tout revient comme avant.
 
 ## Télécharger des chansons depuis la télé
@@ -96,5 +96,9 @@ fichiers musicaux transformés en chansons UltraStar.
 - Police Inter : SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).
 - Add-ons d'USDB Syncer (`syncer/addons`) : GPL-3.0-or-later, comme USDB Syncer qu'ils complètent. USDB Syncer et
   deno ne sont pas redistribués ici : le service les télécharge depuis leurs releases GitHub officielles.
-- UltraStar Deluxe n'est pas inclus : le service télécharge l'AppImage officielle depuis
-  [UltraStar-Deluxe/USDX](https://github.com/UltraStar-Deluxe/USDX/releases).
+- UltraStar Deluxe n'est pas inclus : le service télécharge l'AppImage depuis
+  [zognic/USDX](https://github.com/zognic/USDX/releases), un fork du jeu officiel. C'est le jeu officiel avec un seul
+  objectif : **lancer une chanson seule directement depuis EmulationStation** et **permettre le choix du profil**
+  (le nom) à la manette, sans clavier. Rien d'autre n'est modifié. Des pull requests sont ouvertes côté upstream
+  ([n° 1534](https://github.com/UltraStar-Deluxe/USDX/pull/1534), [n° 1535](https://github.com/UltraStar-Deluxe/USDX/pull/1535))
+  pour qu'une future version officielle le prenne en charge. En attendant, le fork fusionne automatiquement chaque release officielle.

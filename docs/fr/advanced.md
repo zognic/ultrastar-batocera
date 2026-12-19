@@ -73,7 +73,7 @@ toujours ensemble. L'ancien thème est sauvegardé dans `configs/ultrastar/backu
 `configs/ultrastar/backups/ultrastar.service.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés (dans `gamelist.xml`, seule une
 description d'UltraStar Deluxe livrée par une version précédente est mise à jour, après sauvegarde ; la vôtre reste).
 
-L'AppImage d'UltraStar et USDB Syncer (s'il est activé) sont des programmes d'autres projets : le service installe leur dernière
+L'AppImage d'UltraStar (construite depuis le fork [zognic/USDX](https://github.com/zognic/USDX), qui fusionne chaque release officielle) et USDB Syncer (s'il est activé) sont des programmes d'autres projets : le service installe leur dernière
 version au démarrage (la précédente est gardée), et jamais pendant qu'ils tournent. Le lanceur, les add-ons et les
 touches d'USDB Syncer ne sont remplacés par une nouvelle release que si vous ne les avez pas modifiés ; un fichier
 modifié est conservé (le journal l'indique).

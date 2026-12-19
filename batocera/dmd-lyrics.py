@@ -239,6 +239,9 @@ def frame(song: Song, t) -> Image.Image:
 
 # ---------------------------------------------------------------- DMD
 
+TAP = "/tmp/dmd-lyrics.rgb"   # last picture shown, for a viewer (B.M.S's Now Playing): 4-byte counter + W*H RGB24
+
+
 class Dmd:
     """Overlay client of the DMD server: closing it brings back the previous picture."""
 
@@ -246,11 +249,26 @@ class Dmd:
         self.addr = (host, port)
         self.sock = None
         self.last = None
+        self.tap_last, self.tap_n = None, 0
         hdr = bytearray(b"DMDStream\x00") + bytes([1]) + (3).to_bytes(4, "big")   # version 1, RGB565
         hdr += W.to_bytes(2, "big") + H.to_bytes(2, "big") + bytes([0, 0])       # overlay: not buffered
         self.header = bytes(hdr + (W * H * 2).to_bytes(4, "big"))
 
+    def tap(self, img: Image.Image):
+        """The picture also goes to a file (replaced whole), the DMD server being there or not."""
+        raw = img.convert("RGB").tobytes()
+        if raw == self.tap_last:
+            return
+        self.tap_last, self.tap_n = raw, (self.tap_n + 1) & 0xFFFFFFFF
+        try:
+            with open(TAP + ".tmp", "wb") as f:
+                f.write(self.tap_n.to_bytes(4, "little") + raw)
+            os.replace(TAP + ".tmp", TAP)
+        except OSError:
+            pass
+
     def send(self, img: Image.Image) -> bool:
+        self.tap(img)
         data = rgb565(img)
         if data == self.last:
             return True
@@ -265,6 +283,11 @@ class Dmd:
             return False
 
     def close(self):
+        self.tap_last = None
+        try:
+            os.unlink(TAP)
+        except OSError:
+            pass
         if self.sock is not None:
             try:
                 self.sock.close()

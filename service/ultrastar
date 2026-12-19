@@ -40,7 +40,9 @@ DATA_LINK=/userdata/system/.ultrastardx
 TOOLS_DIR=Outils
 tool_path() { [ -e "$ROMS/$TOOLS_DIR/$1" ] && echo "$ROMS/$TOOLS_DIR/$1" || echo "$ROMS/$1"; }
 LAUNCHER=$(tool_path "UltraStar Deluxe.sh")
-REPO=UltraStar-Deluxe/USDX
+# UltraStar comes from the fork (upstream + -song, -askplayers, names without a keyboard); a workflow of the fork
+# merges every upstream release and publishes the AppImage. Back to upstream: REPO=UltraStar-Deluxe/USDX.
+REPO=zognic/USDX
 SELF_REPO=zognic/ultrastar-batocera
 RELEASE_ASSET=ultrastar-batocera.tar.gz
 # marker of the generated launcher (the French one is from v1.0.x / v1.1.0)
@@ -160,7 +162,7 @@ import json, sys
 d = json.loads(sys.stdin.read())
 for a in d.get("assets", []):
     n = a["name"]
-    if n.startswith("UltraStarDeluxe-linux") and n.endswith(".AppImage"):
+    if n.startswith("UltraStarDeluxe") and n.endswith(".AppImage"):
         print(d["tag_name"], a["browser_download_url"], a["size"]); break
 ' <<< "$json")
     if [ -z "$url" ]; then log "no Linux AppImage in release $tag"; return 1; fi
@@ -168,7 +170,7 @@ for a in d.get("assets", []):
     if [ "$cur" = "$tag" ] && [ -x "$CFG/UltraStarDeluxe.AppImage" ]; then
         log "AppImage up to date ($tag)"; return 0
     fi
-    file="$CFG/$(basename "$url")"
+    file="$CFG/UltraStarDeluxe-$tag.AppImage"
     log "downloading $tag: $url"
     if ! curl -fL --retry 3 --max-time 1800 -o "$file.part" "$url"; then
         log "ERROR: download failed"; rm -f "$file.part"; return 1
@@ -178,10 +180,12 @@ for a in d.get("assets", []):
     fi
     chmod +x "$file.part" && mv -f "$file.part" "$file"
     ln -sfn "$(basename "$file")" "$CFG/UltraStarDeluxe.AppImage"
+    ln -sfn "$(basename "$file")" "$SONG_APP"      # name used by launch.sh for songs of the list
     echo "$tag" > "$CFG/appimage.version"
     log "AppImage installed: $(basename "$file")"
     # keep the previous version, delete older ones
-    ls -1t "$CFG"/UltraStarDeluxe-linux-*.AppImage 2>/dev/null | tail -n +3 | while read -r old; do
+    rm -f "$CFG"/UltraStarDeluxe-linux-*.AppImage     # upstream builds, used up to v1.12.1
+    ls -1t "$CFG"/UltraStarDeluxe-v*.AppImage 2>/dev/null | tail -n +3 | while read -r old; do
         rm -f "$old" && log "old AppImage deleted: $(basename "$old")"
     done
 }
@@ -728,7 +732,6 @@ check_release() {
 # emulator of batocera-launch, installed in the user's Python packages. Anything missing: the system
 # stays as it was, with UltraStar's own song list.
 SONG_APP=$CFG/UltraStarDeluxe-song.AppImage
-SONG_APP_URL=https://github.com/zognic/USDX/releases/latest/download/UltraStarDeluxe-song.AppImage
 SONG_FEATURES=$ESDIR/es_features_ultrastar_songs.cfg
 songs_enabled() { [ "$(batocera-settings-get karaoke.songs 2>/dev/null)" = "1" ]; }
 
@@ -926,14 +929,7 @@ songs_off() {
 
 apply_songs_mode() { if songs_enabled; then songs_on || songs_off; else songs_off; fi; }
 
-update_song_appimage() {
-    songs_enabled && [ ! -x "$SONG_APP" ] || return 0
-    if curl -fsSL --retry 3 --max-time 1800 -o "$SONG_APP.part" "$SONG_APP_URL"; then
-        chmod 755 "$SONG_APP.part" && mv -f "$SONG_APP.part" "$SONG_APP" && log "UltraStar build with -song installed"
-    else
-        rm -f "$SONG_APP.part"; log "UltraStar build with -song could not be downloaded"
-    fi
-}
+update_song_appimage() { [ -x "$SONG_APP" ] || update_appimage; }   # the same build serves both
 
 refresh_songs() {
     local out

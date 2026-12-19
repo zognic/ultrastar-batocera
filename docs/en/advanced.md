@@ -71,7 +71,7 @@ always match. The previous theme is backed up in `configs/ultrastar/backups/` (o
 `configs/ultrastar/backups/ultrastar.service.bak`. Your `config.ini`, `UltraStar Deluxe.sh.keys` and `gamelist.xml` are kept (in `gamelist.xml`, only a description
 of UltraStar Deluxe shipped by an earlier release is updated, after a backup; one you wrote stays).
 
-The UltraStar AppImage and USDB Syncer (if turned on) are programs from other projects: the service installs their
+The UltraStar AppImage (built from the [zognic/USDX](https://github.com/zognic/USDX) fork, which merges each official release) and USDB Syncer (if turned on) are programs from other projects: the service installs their
 latest version at boot (the previous one is kept), and never while they are running. The USDB Syncer launcher, add-ons
 and keys are replaced by new releases only if you have not edited them; an edited file is kept (the log says so).
 
