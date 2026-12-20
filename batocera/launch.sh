@@ -34,4 +34,17 @@ if [ "$USDX_DMD" = on ] && [ -f "$CFG/dmd-lyrics.py" ]; then
     [ "$USDX_DMD_SYNC" = timing ] && DMD_ARGS+=(--no-listen)
     python3 -I "$CFG/dmd-lyrics.py" "${DMD_ARGS[@]}" >"$CFG/logs/dmd-lyrics.log" 2>&1 </dev/null &
 fi
-exec "$APP" -SongPath "$ROMS" "${SONG_ARGS[@]}" "${USDX_ARGS[@]}"
+
+# No exec: the exit status of UltraStar goes through here before EmulationStation sees it. Any status other
+# than 0 makes ES show an error, even when the player just quit (Q, Esc) and the game crashed while closing
+# (status 128+signal). Such an end after a real session (more than 5 s) is reported as a normal exit; a start
+# that fails keeps its status. The status of every run is noted in logs/last-exit.log.
+mkdir -p "$CFG/logs"
+START=$SECONDS
+"$APP" -SongPath "$ROMS" "${SONG_ARGS[@]}" "${USDX_ARGS[@]}"
+RC=$?
+RUN=$((SECONDS - START))
+echo "$(date '+%F %T') status=$RC after ${RUN}s ($(basename "$APP"))" >>"$CFG/logs/last-exit.log"
+tail -n 50 "$CFG/logs/last-exit.log" >"$CFG/logs/last-exit.log.tmp" && mv "$CFG/logs/last-exit.log.tmp" "$CFG/logs/last-exit.log"
+[ "$RC" -ge 128 ] && [ "$RUN" -gt 5 ] && exit 0
+exit "$RC"
