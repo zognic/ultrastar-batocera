@@ -43,21 +43,17 @@ Pick a song in the list, choose who sings, sing, and you are back in the list.
 Good to know:
 
 - On the "who sings" screen: **left / right** picks a name, **A** starts, **B** goes back.
-- UltraStar Deluxe and USDB Syncer are the first two entries, and the songs' folders are not shown.
+- UltraStar Deluxe is the first entry, and the songs' folders are not shown.
 - A song with no audio is hidden. A song you add appears after a restart.
 - This needs a [modified UltraStar build](https://github.com/zognic/USDX/releases), installed by the service (see below).
   Turn the option off and everything goes back to how it was.
 
-## Download songs from the TV
+## Add songs
 
-[USDB Syncer](https://github.com/bohning/usdb_syncer) is off by default.
-
-1. **Main menu → Game settings → Per system advanced configuration → Karaoké → SONG DOWNLOADER → On**
-2. Restart Batocera and wait a few minutes (~270 MB).
-3. Start **USDB Syncer — Add songs**, log in with a free [usdb.animux.de](https://usdb.animux.de) account
-   (*USDB → USDB Login*, a keyboard is needed), search, download.
-
-YouTube blocks after many downloads in a row: go a few songs at a time. [All the details](docs/en/songs.md#with-usdb-syncer-optional).
+The service downloads no songs: copy yours into `/userdata/roms/karaoke` (network share `\\BATOCERA\share\roms\karaoke`),
+then restart EmulationStation. Free songs: the [Creative Commons songs](https://github.com/UltraStar-Deluxe/songs).
+For information, [USDB Syncer](https://github.com/bohning/usdb_syncer) can download songs on your own computer into
+that folder; it is not part of this project. [Details](docs/en/songs.md#for-information-usdb-syncer).
 
 ## Update
 
@@ -72,15 +68,15 @@ YouTube blocks after many downloads in a row: go a few songs at a time. [All the
 | Tune the game, the scores, the gamepad buttons | [Options and gamepad](docs/en/options.md) |
 | Pick microphones, show lyrics on a DMD | [Microphones and hardware](docs/en/hardware.md) |
 | Change the theme or its colour | [The themes](docs/en/themes.md) |
-| Understand USDB Syncer, the example song | [Songs](docs/en/songs.md) |
+| The example song, adding songs (USDB Syncer, for information) | [Songs](docs/en/songs.md) |
 | SSH, pacman, commands, files, uninstall | [Advanced install and internals](docs/en/advanced.md) |
 
-Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0 and USDB Syncer v0.27.0.
+Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0 .
 
 ## Legal notice
 
-This project installs software only: UltraStar Deluxe and, if you turn it on, USDB Syncer, both open source and
-downloaded from their official releases. **It does not host, provide or distribute any song**, except the
+This project installs software only: UltraStar Deluxe, open source and
+downloaded from its official releases. **It does not host, provide or distribute any song**, except the
 public-domain [example song](docs/en/songs.md#example-song), downloaded from the official UltraStar Deluxe repository.
 
 Most songs are protected by copyright, and YouTube's terms of service restrict downloading. **You alone are
@@ -93,8 +89,6 @@ or your own music files turned into UltraStar songs.
 - Service, theme and tools: **GPL-2.0**, like UltraStar Deluxe. The Neon and Carbon themes are derived from UltraStar
   Deluxe's *Modern* theme (see [LICENSE](LICENSE)).
 - Inter font: SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).
-- USDB Syncer add-ons (`syncer/addons`): GPL-3.0-or-later, like USDB Syncer, which they extend. USDB Syncer and deno
-  are not redistributed here: the service downloads them from their official GitHub releases.
 - UltraStar Deluxe is not included: the service downloads the AppImage from
   [zognic/USDX](https://github.com/zognic/USDX/releases), a fork of the official game. It is the official game with
   one purpose only: **start a single song directly from EmulationStation** and **let the player pick a profile**

@@ -41,8 +41,7 @@ pour un joueur : c'est avec lui que ce projet a été testé.
 ### Manette, clavier, souris
 
 UltraStar se joue avec toute manette reconnue par Batocera (dispositions Xbox et Nintendo, voir [Manette](options.md#manette)).
-Un **clavier et une souris** sont utiles pour USDB Syncer (connexion, recherche de chansons) et pour saisir les
-noms des joueurs.
+Un **clavier et une souris** sont utiles pour saisir les noms des joueurs.
 
 ### Paroles sur un DMD
 

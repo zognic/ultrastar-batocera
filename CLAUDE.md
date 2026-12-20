@@ -1,8 +1,8 @@
 # ultrastar-batocera — instructions pour Claude
 
 Projet de Julien (GitHub `zognic`) : un service Batocera qui ajoute un système **Karaoké** à EmulationStation
-(UltraStar Deluxe + USDB Syncer optionnel) et fournit les thèmes **Neon**, **Carbon** et **Noël** en 16:9.
-Dépôt : https://github.com/zognic/ultrastar-batocera (branche `main`, releases `vX.Y.Z`, version actuelle v1.12.1).
+(UltraStar Deluxe ; le service ne télécharge aucune chanson, plus de USDB Syncer depuis v1.13.0) et fournit les thèmes **Neon**, **Carbon** et **Noël** en 16:9.
+Dépôt : https://github.com/zognic/ultrastar-batocera (branche `main`, releases `vX.Y.Z`, version actuelle v1.13.0).
 Fork du jeu lui-même : https://github.com/zognic/USDX (Pascal ; build « non officiel » utilisé par l'option
 *Songs in the list*). PR ouverte upstream : UltraStar-Deluxe/USDX#1535 (choix du nom sans clavier).
 
@@ -17,14 +17,13 @@ Fork du jeu lui-même : https://github.com/zognic/USDX (Pascal ; build « non of
 - Quitter UltraStar avant de lancer le service ; attendre quelques secondes entre un kill et un relancement
   (crash possible à l'init OpenGL).
 - Le service ne supprime et n'écrase que les fichiers qu'il génère lui-même : garder ce principe.
-- Pas de secrets dans le dépôt (identifiants USDB saisis par l'utilisateur lui-même).
+- Pas de secrets dans le dépôt.
 
 ## Carte du dépôt
 | Chemin | Rôle |
 |---|---|
-| `service/ultrastar` | le service (bash, ~1000 lignes) ; `SERVICE_VERSION=` en tête, `SHIPPED_KEYS` / `SYNCER_SHIPPED_KEYS` = md5 des `.keys` livrés |
+| `service/ultrastar` | le service (bash, ~1000 lignes) ; `SERVICE_VERSION=` en tête, `SHIPPED_KEYS` = md5 des `.keys` livrés (`OLD_SYNCER_KEYS` : seulement pour `cleanup_syncer`) |
 | `batocera/` | fichiers installés : `es_systems_ultrastar.cfg`, `es_features_ultrastar*.cfg` (options ES), `launch.sh`, `apply-options.py` (options → `config.ini`, manette), `songs.py` (chansons dans la liste), `mics.py`, `dmd-lyrics.py`, entrée `UltraStar Deluxe.sh` + `.keys` (pad2key), `gamelist.xml`, `batocera-launch/` |
-| `syncer/` | intégration USDB Syncer : `launch.sh`, entrée `.sh` + `.keys`, `gamelist-entry.xml`, `addons/*.py` |
 | `theme/` | thèmes tels qu'installés : `themes/{Neon,Carbon,Noel}.ini` + dossiers de textures, `fonts/`, `media/` |
 | `tools/` | générateurs (Python + Pillow, ffmpeg pour Noël) et scripts de build/publication |
 | `pacman/` | paquet `ultrastar-deluxe` (service + batoexec) pour le content downloader |
@@ -43,7 +42,7 @@ Fork du jeu lui-même : https://github.com/zognic/USDX (Pascal ; build « non of
 
 ## Build et release (depuis la racine du dépôt)
 1. Incrémenter `SERVICE_VERSION=vX.Y.Z` dans `service/ultrastar` (et la mention de version dans l'en-tête du fichier).
-2. Si un fichier `.keys` change : mettre à jour son md5 dans `SHIPPED_KEYS` / `SYNCER_SHIPPED_KEYS` (le build le vérifie).
+2. Si un fichier `.keys` change : mettre à jour son md5 dans `SHIPPED_KEYS` (le build le vérifie).
 3. `tools/build-release.sh vX.Y.Z` → `dist/` (`ultrastar-batocera.tar.gz`, `ultrastar-standalone`, `ultrastar-neon-theme.tar.gz`).
    Il vérifie aussi la syntaxe bash/Python/XML/JSON.
 4. Après publication de la release GitHub (sur demande) : `python3 tools/build-pacman.py && tools/publish-pacman.sh`.

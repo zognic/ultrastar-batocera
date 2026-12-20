@@ -3,7 +3,7 @@
 	<game>
 		<path>./UltraStar Deluxe.sh</path>
 		<name>UltraStar Deluxe</name>
-		<desc>Karaoke: sing your favourite songs, alone or with friends. UltraStar Deluxe scores your pitch and rhythm while the lyrics and notes scroll over the music video. Sing solo or in duets, or play party mode with up to twelve players, and keep separate high scores for the family or a party. Microphones: any USB or jack microphone, or a SingStar pair. Add songs with USDB Syncer (the next entry). Options: Start &gt; Advanced game options (theme Neon or Carbon and its colour, difficulty, gamepad layout, lyrics on a DMD...). Gamepad: A to choose, B to go back, Y for the song menu, Start to pause, L2 / R2 to skip 5 seconds; Hotkey + Start to quit.</desc>
+		<desc>Karaoke: sing your favourite songs, alone or with friends. UltraStar Deluxe scores your pitch and rhythm while the lyrics and notes scroll over the music video. Sing solo or in duets, or play party mode with up to twelve players, and keep separate high scores for the family or a party. Microphones: any USB or jack microphone, or a SingStar pair. Add songs by copying them into this folder. Options: Start &gt; Advanced game options (theme Neon or Carbon and its colour, difficulty, gamepad layout, lyrics on a DMD...). Gamepad: A to choose, B to go back, Y for the song menu, Start to pause, L2 / R2 to skip 5 seconds; Hotkey + Start to quit.</desc>
 		<developer>UltraStar Deluxe team</developer>
 		<genre>Music, Karaoke</genre>
 		<players>1-12</players>

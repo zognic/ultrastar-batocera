@@ -39,7 +39,7 @@ for one player: it is what this project was tested with.
 ### Gamepad, keyboard, mouse
 
 UltraStar is played with any gamepad Batocera knows (Xbox and Nintendo layouts, see [Gamepad](options.md#gamepad)).
-A **keyboard and mouse** are useful for USDB Syncer (logging in, searching songs) and to type player names.
+A **keyboard and mouse** are useful to type player names.
 
 ### Lyrics on a DMD
 

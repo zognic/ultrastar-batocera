@@ -25,7 +25,7 @@ Ce dépôt est publié sur les GitHub Pages de ce projet ; ce n'est pas le store
 toute la release intégrée. Renommez-le en `ultrastar` dans `system/services/`. Il ne se remplace pas lui-même lors
 d'un `upgrade` : téléchargez le nouveau `ultrastar-standalone` pour le mettre à jour. L'AppImage, elle, doit alors être déposée à
 la main dans `/userdata/system/configs/ultrastar/` (puis lien `UltraStarDeluxe.AppImage` vers ce fichier).
-USDB Syncer, s'il est activé, a de toute façon besoin d'internet.
+Le service a de toute façon besoin d'internet pour l'AppImage d'UltraStar.
 
 Quittez UltraStar avant de lancer le service : il ne touche ni au thème ni à `config.ini` pendant que le jeu tourne.
 
@@ -53,8 +53,6 @@ Le service est un petit installateur. À son premier démarrage, il télécharge
    et **sans décoration** (bezel désactivé) ;
 6. en arrière-plan : télécharge la **dernière AppImage** d'UltraStar si elle est plus récente,
    copie les polices de secours depuis l'AppImage, et vérifie s'il existe une **nouvelle release** de ce dépôt ;
-7. en arrière-plan, **seulement si vous l'avez activé** : installe ou met à jour **USDB Syncer** et son entrée
-   « USDB Syncer — Add songs » (voir [Avec USDB Syncer](songs.md#avec-usdb-syncer-facultatif)).
 
 Le service ne supprime et n'écrase jamais rien d'autre que les fichiers qu'il génère lui-même.
 Avant de modifier `config.ini`, il en garde une copie (`config.ini.before-service`, puis `config.ini.bak`).
@@ -73,10 +71,8 @@ toujours ensemble. L'ancien thème est sauvegardé dans `configs/ultrastar/backu
 `configs/ultrastar/backups/ultrastar.service.bak`. Votre `config.ini`, `UltraStar Deluxe.sh.keys` et `gamelist.xml` sont conservés (dans `gamelist.xml`, seule une
 description d'UltraStar Deluxe livrée par une version précédente est mise à jour, après sauvegarde ; la vôtre reste).
 
-L'AppImage d'UltraStar (construite depuis le fork [zognic/USDX](https://github.com/zognic/USDX), qui fusionne chaque release officielle) et USDB Syncer (s'il est activé) sont des programmes d'autres projets : le service installe leur dernière
-version au démarrage (la précédente est gardée), et jamais pendant qu'ils tournent. Le lanceur, les add-ons et les
-touches d'USDB Syncer ne sont remplacés par une nouvelle release que si vous ne les avez pas modifiés ; un fichier
-modifié est conservé (le journal l'indique).
+L'AppImage d'UltraStar (construite depuis le fork [zognic/USDX](https://github.com/zognic/USDX), qui fusionne chaque release officielle) est un programme d'un autre projet : le service installe sa dernière
+version au démarrage (la précédente est gardée), et jamais pendant qu'il tourne.
 
 Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `karaoke.autoupdate=1` dans
 `/userdata/system/batocera.conf`. Seules les releases publiées sont utilisées, jamais la branche `main`.
@@ -88,9 +84,8 @@ Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `ka
 | `batocera-services start ultrastar` | installation / vérification (comme au démarrage) |
 | `/userdata/system/services/ultrastar status` | versions installées et disponibles |
 | `/userdata/system/services/ultrastar upgrade` | installe la dernière release |
-| `/userdata/system/services/ultrastar update` | cherche une nouvelle AppImage d'UltraStar et un nouvel USDB Syncer tout de suite |
+| `/userdata/system/services/ultrastar update` | cherche une nouvelle AppImage d'UltraStar tout de suite |
 | `/userdata/system/services/ultrastar example` | installe la chanson d'exemple (domaine public) |
-| `/userdata/system/services/ultrastar syncer` | installe / répare USDB Syncer tout de suite, s'il est activé (programme, deno, entrée, add-ons) |
 | `/userdata/system/services/ultrastar theme` | réinstalle les thèmes Neon et Carbon (les actuels sont sauvegardés s'ils diffèrent) |
 
 ## Fichiers installés
@@ -102,8 +97,7 @@ Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `ka
 | `/userdata/system/configs/emulationstation/es_features_ultrastar.cfg` | options dans ES |
 | `/userdata/system/configs/ultrastar/` | AppImage, `config.ini`, thèmes, polices, scores, avatars, `launch.sh`, `apply-options.py`, `dmd-lyrics.py`, journaux |
 | `/userdata/system/.ultrastardx` | lien vers le dossier ci-dessus |
-| `/userdata/roms/karaoke/` | chansons, `UltraStar Deluxe.sh` et `USDB Syncer.sh` (+ `.keys`), `gamelist.xml` |
-| `/userdata/system/usdb_syncer/` | tout USDB Syncer : programme, `launch.sh`, `bin/deno`, `config/` (réglages), `data/usdb_syncer/` (base, journal, `addons/`), `cache/` — seulement si activé |
+| `/userdata/roms/karaoke/` | chansons, `UltraStar Deluxe.sh` (+ `.keys`), `gamelist.xml` |
 | `/userdata/system/batocera.conf` | `karaoke.emulator=sh`, `karaoke.core=sh`, `karaoke.bezel=none`, options choisies |
 
 ## Désinstaller
@@ -114,8 +108,6 @@ rm /userdata/system/services/ultrastar
 rm /userdata/system/configs/emulationstation/es_systems_ultrastar.cfg \
    /userdata/system/configs/emulationstation/es_features_ultrastar.cfg
 sed -i '/^karaoke\./d' /userdata/system/batocera.conf
-# USDB Syncer, avec ses réglages et sa base
-rm -r /userdata/system/usdb_syncer "/userdata/roms/karaoke/USDB Syncer.sh" "/userdata/roms/karaoke/USDB Syncer.sh.keys"
 ```
 
 Les chansons (`roms/karaoke`) et les données (`configs/ultrastar`) restent en place.
@@ -126,8 +118,6 @@ Les chansons (`roms/karaoke`) et les données (`configs/ultrastar`) restent en p
 - [`batocera/`](../../batocera) : fichiers installés pour Batocera — `es_systems_ultrastar.cfg`, `es_features_ultrastar.cfg`
   (options), `launch.sh` et `apply-options.py` (options → `config.ini`, disposition de la manette), l'entrée
   `UltraStar Deluxe.sh`, son fichier pad2key `.keys` et `gamelist.xml`.
-- [`syncer/`](../../syncer) : intégration d'USDB Syncer — `launch.sh`, l'entrée `USDB Syncer.sh` et son fichier `.keys`,
-  `gamelist-entry.xml` (ajouté à un `gamelist.xml` existant) et les `addons/`.
 - [`theme/`](../../theme) : le thème tel qu'il est installé (`themes/Neon.ini`, `themes/Neon/`, `themes/Carbon.ini`, `themes/Carbon/`, `fonts/`, `media/`).
 - [`tools/build-release.sh`](../../tools/build-release.sh) `vX.Y.Z` : fabrique les fichiers de release dans `dist/`
   (`ultrastar-batocera.tar.gz`, `ultrastar-standalone`, et `ultrastar-neon-theme.tar.gz` pour les services v1.0.x).

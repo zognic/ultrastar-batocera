@@ -1,6 +1,6 @@
 # installed by the ultrastar service
 # UltraStar Deluxe for batocera-launch. A game is a song file (.txt), sung right away; a .sh
-# (UltraStar Deluxe itself, USDB Syncer) runs as with the "sh" emulator.
+# (UltraStar Deluxe itself) runs as with the "sh" emulator.
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

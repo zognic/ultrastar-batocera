@@ -1,6 +1,6 @@
 [← Retour au README](../../README.fr.md)
 
-# Chanson d'exemple et USDB Syncer
+# Chanson d'exemple et ajout de chansons
 
 ### Chanson d'exemple
 
@@ -18,50 +18,27 @@ vérifiés un par un (SHA-256) ; ce dépôt-ci ne les redistribue pas.
 Supprimez son dossier si vous n'en voulez pas : elle n'est pas réinstallée. Un dossier qui contient déjà des
 chansons ne la reçoit jamais. Pour l'installer à la main : `/userdata/system/services/ultrastar example`.
 
-### Avec USDB Syncer (facultatif)
+### Ajouter des chansons
 
-[USDB Syncer](https://github.com/bohning/usdb_syncer) est un programme tiers qui télécharge des chansons : les
-paroles depuis [usdb.animux.de](https://usdb.animux.de) (compte gratuit nécessaire), l'audio et la vidéo depuis
-YouTube. **Il est désactivé par défaut**, car ces chansons sont pour la plupart protégées par le droit d'auteur
-(voir [Mentions légales](../../README.fr.md#mentions-légales)).
+Le service ne télécharge aucune chanson. Mettez les vôtres dans **`/userdata/roms/karaoke`**, un dossier par
+chanson (le fichier `.txt` avec son audio, sa vidéo et sa pochette), puis relancez EmulationStation ou appuyez sur
+**R3** (F5) dans UltraStar pour les recharger. Depuis un autre ordinateur, ce dossier est sur le partage réseau de
+Batocera (`\\BATOCERA\share\roms\karaoke`). Des chansons libres : les
+[chansons Creative Commons](https://github.com/UltraStar-Deluxe/songs) du projet UltraStar Deluxe, ou vos propres
+fichiers musicaux transformés en chansons UltraStar.
 
-**Pour l'activer :**
-1. Dans EmulationStation : **Menu principal → Paramètres des jeux → Configuration avancée par système → Karaoké →
-   SONG DOWNLOADER → USDB SYNCER (SONG DOWNLOADER) → On**. La description de l'option dit exactement ce qu'elle fait.
-2. **Redémarrez Batocera** et patientez quelques minutes (internet nécessaire, ~270 Mo) : le service télécharge
-   USDB Syncer et deno, et ajoute **« USDB Syncer — Add songs »** au système Karaoké, réglé pour télécharger dans
-   `roms/karaoke`. Il le tient ensuite à jour.
+### À titre d'information : USDB Syncer
 
-En SSH, c'est `karaoke.syncer=1` dans `/userdata/system/batocera.conf`, puis
-`/userdata/system/services/ultrastar syncer` pour l'installer tout de suite.
-Désactivé à nouveau, USDB Syncer n'est plus mis à jour (rien n'est supprimé : effacez `/userdata/system/usdb_syncer`
-et les deux fichiers `USDB Syncer.sh*` pour le désinstaller). Une machine qui l'avait déjà (v1.3.0 à v1.5.0) le
-garde activé.
+[USDB Syncer](https://github.com/bohning/usdb_syncer) est un programme tiers, **qui ne fait pas partie de ce projet
+et que le service n'installe ni ne met plus à jour** (jusqu'à la v1.12.x, il le pouvait). Il télécharge des
+chansons : les paroles depuis [usdb.animux.de](https://usdb.animux.de) (compte gratuit nécessaire), l'audio et la
+vidéo depuis YouTube. Il fonctionne sous Windows, macOS et Linux : si vous l'utilisez, lancez-le sur votre
+ordinateur et réglez son dossier des chansons sur `roms/karaoke` du partage réseau de Batocera. Ces chansons sont
+pour la plupart protégées par le droit d'auteur (voir [Mentions légales](../../README.fr.md#mentions-légales)), et
+YouTube limite les téléchargements d'affilée (*« Sign in to confirm you're not a bot »*) : ce projet ne cherche pas
+à contourner cette limite et ne prend pas USDB Syncer en charge.
 
-- **Commandes :** le plus simple est une souris et un clavier (un clavier est nécessaire pour se connecter et
-  chercher). À la manette, le stick gauche déplace la souris, **A** clique, **B** fait un clic droit,
-  Start = Entrée, Select = Échap, X = Tab.
-- **Connexion :** *USDB → USDB Login*. Batocera n'a pas de trousseau système : le mot de passe est **gardé en
-  mémoire seulement**, jamais écrit sur le disque. Il faut le retaper à chaque redémarrage d'USDB Syncer.
-- **Vos chansons sont protégées :** la mise à jour automatique et la suppression des chansons retirées d'USDB
-  sont toujours désactivées, quels que soient les réglages. USDB Syncer ne télécharge que ce que vous choisissez.
-- **YouTube limite les téléchargements :** après beaucoup de téléchargements d'affilée, il répond
-  *« Sign in to confirm you're not a bot »* et l'audio manque. Ce projet ne cherche pas à contourner cette limite :
-  téléchargez quelques chansons à la fois, et réessayez plus tard.
-Tout USDB Syncer est dans **`/userdata/system/usdb_syncer/`** : le programme, deno, ses réglages (`config/`), sa
-base, son journal et ses add-ons (`data/usdb_syncer/`) et son cache (`cache/`). Pour le sauvegarder ou le supprimer,
-il n'y a que ce dossier. Les réglages et la base d'une installation précédente (`~/.config/bohning`,
-`~/.local/share/usdb_syncer`) y sont déplacés une fois.
-
-Comment ça marche sur Batocera : trois petits add-ons (dans `data/usdb_syncer/addons/`, venant de
-[`syncer/addons`](../../syncer/addons)) apportent le trousseau en mémoire, la fenêtre adaptée à la télé et la protection
-des chansons. La fenêtre s'ouvre agrandie, dans la police Inter des thèmes UltraStar, avec des lignes plus hautes. Au
-premier lancement, USDB Syncer prend aussi son propre thème sombre, dans la couleur du thème UltraStar, avec une
-colonne ID étroite ; ce qui est changé ensuite dans **View** est gardé. La version Linux d'USDB Syncer n'inclut pas **deno**, le moteur JavaScript dont
-yt-dlp a besoin pour YouTube : le service installe la version avec laquelle USDB Syncer est construit dans
-`/userdata/system/usdb_syncer/bin/`.
-
-### Depuis un autre ordinateur
-
-USDB Syncer fonctionne aussi sous Windows, macOS et Linux : réglez son dossier des chansons sur `roms/karaoke` du
-partage réseau de Batocera (`\\BATOCERA\share\roms\karaoke`).
+**Si vous l'aviez installé sur Batocera** (v1.3.0 à v1.12.x), le service ne retire plus que ce qu'il avait généré :
+l'entrée `USDB Syncer.sh` et ses touches, son entrée dans la liste des jeux, les add-ons qu'il avait installés et
+`karaoke.syncer`. Le programme et ses données dans `/userdata/system/usdb_syncer/` (réglages, base, cache) et vos
+chansons restent en place : supprimez ce dossier si vous n'en avez plus besoin.

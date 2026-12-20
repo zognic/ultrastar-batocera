@@ -1,6 +1,0 @@
-<game>
-	<path>./USDB Syncer.sh</path>
-	<name>USDB Syncer — Add songs</name>
-	<desc>Download new songs from USDB (usdb.animux.de). Use a mouse and keyboard, or the left stick as a mouse (A click, B right click). Log in with USDB &gt; USDB Login: the password is kept for this session only. Most songs are protected by copyright: you are responsible for respecting copyright and YouTube's terms of service in your country.</desc>
-	<image>/userdata/system/configs/ultrastar/media/usdb-syncer-screenshot.png</image>
-</game>

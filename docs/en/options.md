@@ -37,7 +37,7 @@ Set it for the whole system, or per game with *Start → Advanced game options*.
   | L1 / R1 | Page Up / Page Down | previous / next letter in the list |
   | L2 / R2 | Ctrl + ← / Ctrl + → | back / forward 5 seconds while singing (skip a long intro) |
   | L3 (left stick click) | Tab | show / hide the help of the screen |
-  | R3 (right stick click) | F5 | reload the songs (after adding some with USDB Syncer) |
+  | R3 (right stick click) | F5 | reload the songs (after adding some) |
 
   Batocera's own hotkeys (Hotkey + Start to quit, etc.) still work. The service updates this file with new
   releases only if you have not edited it; an edited file is kept.

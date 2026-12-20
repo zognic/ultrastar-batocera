@@ -40,7 +40,7 @@ pochettes restent communs.
   | L1 / R1 | Page préc. / suiv. | lettre précédente / suivante dans la liste |
   | L2 / R2 | Ctrl + ← / Ctrl + → | reculer / avancer de 5 secondes pendant le chant (passer une longue intro) |
   | L3 (clic stick gauche) | Tab | afficher / masquer l'aide de l'écran |
-  | R3 (clic stick droit) | F5 | recharger les chansons (après un ajout avec USDB Syncer) |
+  | R3 (clic stick droit) | F5 | recharger les chansons (après un ajout) |
 
   Les raccourcis de Batocera (Hotkey + Start pour quitter, etc.) restent actifs. Le service met ce fichier à jour
   avec les nouvelles releases seulement si vous ne l'avez pas modifié ; un fichier modifié est conservé.

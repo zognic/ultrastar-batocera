@@ -43,21 +43,17 @@ On choisit une chanson dans la liste, on choisit qui chante, on chante, et on re
 Bon à savoir :
 
 - Sur l'écran « qui chante » : **gauche / droite** choisit un prénom, **A** lance, **B** revient.
-- UltraStar Deluxe et USDB Syncer sont les deux premières entrées, et les dossiers des chansons ne sont pas affichés.
+- UltraStar Deluxe est la première entrée, et les dossiers des chansons ne sont pas affichés.
 - Une chanson sans audio est masquée. Une chanson ajoutée apparaît après un redémarrage.
 - Cela demande une [version modifiée d'UltraStar](https://github.com/zognic/USDX/releases), installée par le service (voir plus bas).
   Désactivez l'option et tout revient comme avant.
 
-## Télécharger des chansons depuis la télé
+## Ajouter des chansons
 
-[USDB Syncer](https://github.com/bohning/usdb_syncer) est désactivé par défaut.
-
-1. **Menu principal → Paramètres des jeux → Configuration avancée par système → Karaoké → SONG DOWNLOADER → On**
-2. Redémarrez Batocera et patientez quelques minutes (~270 Mo).
-3. Lancez **USDB Syncer — Add songs**, connectez-vous avec un compte gratuit [usdb.animux.de](https://usdb.animux.de)
-   (*USDB → USDB Login*, un clavier est nécessaire), cherchez, téléchargez.
-
-YouTube bloque après beaucoup de téléchargements d'affilée : allez-y par petits lots. [Tous les détails](docs/fr/songs.md#avec-usdb-syncer-facultatif).
+Le service ne télécharge aucune chanson : copiez les vôtres dans `/userdata/roms/karaoke` (partage réseau `\\BATOCERA\share\roms\karaoke`),
+puis relancez EmulationStation. Des chansons libres : les [chansons Creative Commons](https://github.com/UltraStar-Deluxe/songs).
+À titre d'information, [USDB Syncer](https://github.com/bohning/usdb_syncer) peut télécharger des chansons sur votre
+propre ordinateur, dans ce dossier ; il ne fait pas partie de ce projet. [Détails](docs/fr/songs.md#à-titre-dinformation--usdb-syncer).
 
 ## Mettre à jour
 
@@ -72,15 +68,15 @@ YouTube bloque après beaucoup de téléchargements d'affilée : allez-y par pet
 | Régler le jeu, les scores, les boutons de la manette | [Options et manette](docs/fr/options.md) |
 | Choisir des micros, afficher les paroles sur un DMD | [Micros et matériel](docs/fr/hardware.md) |
 | Changer de thème ou de couleur | [Les thèmes](docs/fr/themes.md) |
-| Comprendre USDB Syncer, la chanson d'exemple | [Chansons](docs/fr/songs.md) |
+| La chanson d'exemple, ajouter des chansons (USDB Syncer, à titre d'information) | [Chansons](docs/fr/songs.md) |
 | SSH, pacman, commandes, fichiers, désinstaller | [Installation avancée et technique](docs/fr/advanced.md) |
 
-Testé sur Batocera 45 (x86_64) avec UltraStar Deluxe v2026.12.0 et USDB Syncer v0.27.0.
+Testé sur Batocera 45 (x86_64) avec UltraStar Deluxe v2026.12.0.
 
 ## Mentions légales
 
-Ce projet n'installe que des logiciels : UltraStar Deluxe et, si vous l'activez, USDB Syncer, tous deux libres et
-téléchargés depuis leurs releases officielles. **Il n'héberge, ne fournit et ne distribue aucune chanson**, à part la
+Ce projet n'installe que des logiciels : UltraStar Deluxe, libre et
+téléchargé depuis ses releases officielles. **Il n'héberge, ne fournit et ne distribue aucune chanson**, à part la
 [chanson d'exemple](docs/fr/songs.md#chanson-dexemple) du domaine public, téléchargée depuis le dépôt officiel d'UltraStar Deluxe.
 
 La plupart des chansons sont protégées par le droit d'auteur, et les conditions d'utilisation de YouTube
@@ -94,8 +90,6 @@ fichiers musicaux transformés en chansons UltraStar.
 - Service, thème et outils : **GPL-2.0**, comme UltraStar Deluxe. Les thèmes Neon et Carbon sont dérivés du thème *Modern*
   d'UltraStar Deluxe (voir [LICENSE](LICENSE)).
 - Police Inter : SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).
-- Add-ons d'USDB Syncer (`syncer/addons`) : GPL-3.0-or-later, comme USDB Syncer qu'ils complètent. USDB Syncer et
-  deno ne sont pas redistribués ici : le service les télécharge depuis leurs releases GitHub officielles.
 - UltraStar Deluxe n'est pas inclus : le service télécharge l'AppImage depuis
   [zognic/USDX](https://github.com/zognic/USDX/releases), un fork du jeu officiel. C'est le jeu officiel avec un seul
   objectif : **lancer une chanson seule directement depuis EmulationStation** et **permettre le choix du profil**

@@ -2,8 +2,7 @@
 # Builds the release files in dist/:
 #   ultrastar-batocera.tar.gz   : everything the service installs (downloaded by the service):
 #                                 VERSION, service/ultrastar, batocera/ (EmulationStation files, launcher,
-#                                 options script), syncer/ (USDB Syncer launcher, add-ons, keys,
-#                                 game entry), themes/ (Neon, Carbon, Noel), fonts/, media/
+#                                 options script), themes/ (Neon, Carbon, Noel), fonts/, media/
 #   ultrastar-neon-theme.tar.gz : theme only (themes/, fonts/, media/), for services v1.0.x
 #   ultrastar-standalone        : the service with ultrastar-batocera.tar.gz built in (offline install)
 # Usage: tools/build-release.sh v1.1.0   (from the repository root)
@@ -15,15 +14,11 @@ grep -q "^SERVICE_VERSION=$VERSION$" service/ultrastar \
     || { echo "SERVICE_VERSION in service/ultrastar is not $VERSION" >&2; exit 1; }
 bash -n service/ultrastar
 for f in batocera/*.cfg; do python3 -c "import sys, xml.dom.minidom as m; m.parse(sys.argv[1])" "$f"; done
-python3 -m py_compile batocera/apply-options.py batocera/dmd-lyrics.py batocera/songs.py batocera/mics.py syncer/addons/*.py && rm -rf batocera/__pycache__ syncer/addons/__pycache__
-for f in batocera/*.keys syncer/*.keys; do python3 -m json.tool "$f" >/dev/null; done
-python3 -c "import sys, xml.dom.minidom as m; m.parse(sys.argv[1])" syncer/gamelist-entry.xml
-bash -n syncer/launch.sh && bash -n "syncer/USDB Syncer.sh"
+python3 -m py_compile batocera/apply-options.py batocera/dmd-lyrics.py batocera/songs.py batocera/mics.py && rm -rf batocera/__pycache__
+for f in batocera/*.keys; do python3 -m json.tool "$f" >/dev/null; done
 # the shipped keys must be known to the service, or the next release would keep them as "edited by hand"
 grep -q "$(md5 -q "batocera/UltraStar Deluxe.sh.keys" 2>/dev/null || md5sum < "batocera/UltraStar Deluxe.sh.keys" | cut -d' ' -f1)" service/ultrastar \
     || { echo "md5 of batocera/UltraStar Deluxe.sh.keys missing from SHIPPED_KEYS" >&2; exit 1; }
-grep -q "$(md5 -q "syncer/USDB Syncer.sh.keys" 2>/dev/null || md5sum < "syncer/USDB Syncer.sh.keys" | cut -d' ' -f1)" service/ultrastar \
-    || { echo "md5 of syncer/USDB Syncer.sh.keys missing from SYNCER_SHIPPED_KEYS" >&2; exit 1; }
 
 # Carbon is generated from Neon (tools/make_carbon.py): same layout and same set of files
 python3 - <<'PY' || { echo "the Carbon theme is out of date: run python3 tools/make_carbon.py" >&2; exit 1; }
@@ -44,7 +39,7 @@ sys.exit(files("Neon", {"Nuit.ini", "[bg-main]neon.jpg"}) != files("Noel", {"Sap
 PY
 
 rm -rf dist && mkdir -p dist/stage
-cp -a theme/themes theme/fonts theme/media batocera syncer dist/stage/
+cp -a theme/themes theme/fonts theme/media batocera dist/stage/
 mkdir -p dist/stage/service && cp -a service/ultrastar dist/stage/service/
 echo "$VERSION" > dist/stage/VERSION
 
@@ -57,7 +52,7 @@ mktar() {  # mktar <archive> <files...>  (relative to dist/stage)
         tar --owner=0 --group=0 --numeric-owner --sort=name -czf "$out" -C dist/stage "$@"
     fi
 }
-mktar dist/ultrastar-batocera.tar.gz VERSION service batocera syncer themes fonts media
+mktar dist/ultrastar-batocera.tar.gz VERSION service batocera themes fonts media
 mktar dist/ultrastar-neon-theme.tar.gz themes fonts media
 
 { cat service/ultrastar; echo "__PAYLOAD__"; base64 < dist/ultrastar-batocera.tar.gz | fold -w 76; } > dist/ultrastar-standalone
