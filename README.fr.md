@@ -71,7 +71,7 @@ propre ordinateur, dans ce dossier ; il ne fait pas partie de ce projet. [Détai
 | La chanson d'exemple, ajouter des chansons (USDB Syncer, à titre d'information) | [Chansons](docs/fr/songs.md) |
 | SSH, pacman, commandes, fichiers, désinstaller | [Installation avancée et technique](docs/fr/advanced.md) |
 
-Testé sur Batocera 45 (x86_64) avec UltraStar Deluxe v2026.12.0.
+Testé sur Batocera 45 (x86_64) avec UltraStar Deluxe v2026.12.0. Le service gère aussi les machines ARM (aarch64), dès que le fork publie une AppImage pour elles (pas encore testé).
 
 ## Mentions légales
 

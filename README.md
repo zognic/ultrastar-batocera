@@ -71,7 +71,7 @@ that folder; it is not part of this project. [Details](docs/en/songs.md#for-info
 | The example song, adding songs (USDB Syncer, for information) | [Songs](docs/en/songs.md) |
 | SSH, pacman, commands, files, uninstall | [Advanced install and internals](docs/en/advanced.md) |
 
-Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0 .
+Tested on Batocera 45 (x86_64) with UltraStar Deluxe v2026.12.0. The service also handles ARM (aarch64) machines, as soon as the fork publishes an AppImage for them (not tested yet).
 
 ## Legal notice
 

@@ -74,6 +74,10 @@ description d'UltraStar Deluxe livrée par une version précédente est mise à 
 L'AppImage d'UltraStar (construite depuis le fork [zognic/USDX](https://github.com/zognic/USDX), qui fusionne chaque release officielle) est un programme d'un autre projet : le service installe sa dernière
 version au démarrage (la précédente est gardée), et jamais pendant qu'il tourne.
 
+**Deux architectures.** Le service choisit l'AppImage qui correspond à la machine : `x86_64` (PC Intel/AMD) ou `aarch64` (cartes ARM). Dans une release du fork, la version ARM est l'asset dont le nom contient `aarch64` ou `arm64` (`UltraStarDeluxe-song-aarch64.AppImage`) ; un asset sans architecture dans son nom (`UltraStarDeluxe-song.AppImage`) est la version x86_64. Si une release n'a pas d'AppImage pour votre architecture, rien n'est installé et le journal le dit.
+
+**Sommes de contrôle.** Rien de ce qui est téléchargé n'est utilisé avant la vérification de son SHA-256 : l'AppImage et l'archive de release de ce dépôt doivent correspondre au digest que GitHub publie pour l'asset (ou, à défaut, au contenu d'un asset nommé `<fichier>.sha256`). Un fichier qui ne correspond pas, ou dont aucun SHA-256 n'est publié, est écarté et la raison est écrite dans le journal. (La release intégrée à `ultrastar-standalone` n'est pas téléchargée : elle n'est donc pas vérifiée.)
+
 Pour installer les nouvelles releases automatiquement au démarrage, ajoutez `karaoke.autoupdate=1` dans
 `/userdata/system/batocera.conf`. Seules les releases publiées sont utilisées, jamais la branche `main`.
 

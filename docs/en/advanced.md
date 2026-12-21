@@ -71,6 +71,14 @@ of UltraStar Deluxe shipped by an earlier release is updated, after a backup; on
 The UltraStar AppImage (built from the [zognic/USDX](https://github.com/zognic/USDX) fork, which merges each official release) is a program from another project: the service installs its
 latest version at boot (the previous one is kept), and never while it is running.
 
+**Two architectures.** The service picks the AppImage that matches the machine: `x86_64` (Intel/AMD PC) or `aarch64` (ARM boards). In a release of the fork, the ARM build is
+the asset whose name carries `aarch64` or `arm64` (`UltraStarDeluxe-song-aarch64.AppImage`); an asset with no architecture in its name
+(`UltraStarDeluxe-song.AppImage`) is the x86_64 one. If a release has no AppImage for your architecture, nothing is installed and the log says so.
+
+**Checksums.** Nothing downloaded is used before its SHA-256 is checked: the AppImage and the release archive of this repository must match the
+digest GitHub publishes for the asset (or, failing that, the content of an asset named `<file>.sha256`). A file that does not match, or that has no
+published SHA-256, is discarded and the reason is written in the log. (The release built into `ultrastar-standalone` is not downloaded, so it is not checked.)
+
 To install new releases automatically at boot instead, add `karaoke.autoupdate=1` to
 `/userdata/system/batocera.conf`. Only published releases are used, never the `main` branch.
 

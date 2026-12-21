@@ -22,7 +22,7 @@ Fork du jeu lui-même : https://github.com/zognic/USDX (Pascal ; build « non of
 ## Carte du dépôt
 | Chemin | Rôle |
 |---|---|
-| `service/ultrastar` | le service (bash, ~1000 lignes) ; `SERVICE_VERSION=` en tête, `SHIPPED_KEYS` = md5 des `.keys` livrés (`OLD_SYNCER_KEYS` : seulement pour `cleanup_syncer`) |
+| `service/ultrastar` | le service (bash, ~1000 lignes) ; `SERVICE_VERSION=` en tête, `SHIPPED_KEYS` = md5 des `.keys` livrés |
 | `batocera/` | fichiers installés : `es_systems_ultrastar.cfg`, `es_features_ultrastar*.cfg` (options ES), `launch.sh`, `apply-options.py` (options → `config.ini`, manette), `songs.py` (chansons dans la liste), `mics.py`, `dmd-lyrics.py`, entrée `UltraStar Deluxe.sh` + `.keys` (pad2key), `gamelist.xml`, `batocera-launch/` |
 | `theme/` | thèmes tels qu'installés : `themes/{Neon,Carbon,Noel}.ini` + dossiers de textures, `fonts/`, `media/` |
 | `tools/` | générateurs (Python + Pillow, ffmpeg pour Noël) et scripts de build/publication |
