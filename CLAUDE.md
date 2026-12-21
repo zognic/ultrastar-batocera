@@ -2,7 +2,7 @@
 
 Projet GitHub `zognic` : un service Batocera qui ajoute un système **Karaoké** à EmulationStation
 (UltraStar Deluxe ; le service ne télécharge aucune chanson, plus de USDB Syncer depuis v1.13.0) et fournit les thèmes **Neon**, **Carbon** et **Noël** en 16:9.
-Dépôt : https://github.com/zognic/ultrastar-batocera (branche `main`, releases `vX.Y.Z`, version actuelle v1.13.0).
+Dépôt : https://github.com/zognic/ultrastar-batocera (branche `main`, releases `vX.Y.Z`, version actuelle v1.14.0).
 Fork du jeu lui-même : https://github.com/zognic/USDX (Pascal ; build « non officiel » utilisé par l'option
 *Songs in the list*). PR ouverte upstream : UltraStar-Deluxe/USDX#1535 (choix du nom sans clavier).
 
