@@ -90,8 +90,6 @@ or your own music files turned into UltraStar songs.
   Deluxe's *Modern* theme (see [LICENSE](LICENSE)).
 - Inter font: SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).
 - UltraStar Deluxe is not included: the service downloads the AppImage from
-  [zognic/USDX](https://github.com/zognic/USDX/releases), a fork of the official game. It is the official game with
-  one purpose only: **start a single song directly from EmulationStation** and **let the player pick a profile**
-  (the name) with the pad, without a keyboard. Nothing else is changed. Pull requests are open upstream
-  ([#1534](https://github.com/UltraStar-Deluxe/USDX/pull/1534), [#1535](https://github.com/UltraStar-Deluxe/USDX/pull/1535))
-  so that a future official release supports it. Meanwhile the fork merges every official release automatically.
+  [zognic/USDX](https://github.com/zognic/USDX/releases), a modified version of the official game. It allows a better
+  management of the songs in EmulationStation and picking the players with the gamepad. The fork merges every
+  official release automatically.

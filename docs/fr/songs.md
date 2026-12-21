@@ -27,10 +27,27 @@ Batocera (`\\BATOCERA\share\roms\karaoke`). Des chansons libres : les
 [chansons Creative Commons](https://github.com/UltraStar-Deluxe/songs) du projet UltraStar Deluxe, ou vos propres
 fichiers musicaux transformés en chansons UltraStar.
 
-Dans la liste des jeux, tout ce qui concerne une chanson vient de son fichier `.txt` : artiste, titre, genre, année, et les fichiers
-que nomment `#COVER` (pochette), `#BACKGROUND` (fanart) et `#VIDEO` (vidéo), s'ils sont dans le dossier de la chanson. Les chansons
-déjà dans la liste reçoivent aussi une pochette ou un fanart manquant ; ce qui est déjà renseigné est conservé. Sans `#COVER` utilisable, une image PNG ou JPEG
-du dossier de la chanson (jamais celle de `#BACKGROUND`) sert de pochette. Uniquement avec l'option CHANSONS DANS LA LISTE activée.
+### Pochettes et images dans la liste des jeux
+
+Avec l'option **Songs in the list** activée (voir [Options](options.md#chansons-dans-la-liste)), chaque chanson de `roms/karaoke`
+est un jeu du système Karaoké, et tout ce qui s'affiche à son sujet vient de son **fichier `.txt`** :
+
+| Dans la liste | Pris dans |
+|---|---|
+| Nom | `Artiste - Titre` (plus « (Duo) » pour un duo), d'après `#ARTIST` et `#TITLE` |
+| Genre, année | `#GENRE`, `#YEAR` |
+| Pochette (image et miniature) | le fichier nommé par `#COVER` |
+| Fanart (fond) | le fichier nommé par `#BACKGROUND` |
+| Vidéo | le fichier nommé par `#VIDEO` |
+
+- Les fichiers doivent être dans le dossier de la chanson.
+- **Pochette de repli** : sans `#COVER`, ou si le fichier qu'il nomme est absent, une image PNG ou JPEG du dossier de la chanson sert
+  de pochette : d'abord celle qui contient `[CO]` ou `cover` dans son nom, sinon la première par ordre alphabétique. L'image de
+  `#BACKGROUND` n'est jamais utilisée comme pochette.
+- Une chanson sans fichier audio est masquée, tout comme un `.txt` qui n'est pas une chanson (elle réapparaît dès que l'audio est là).
+- Rien n'est créé par chanson. Une entrée déjà dans la liste est seulement **complétée** là où son image, sa miniature ou son fanart
+  est vide : tout ce qui est déjà renseigné, vos modifications comprises, est conservé. L'entrée d'un `.txt` supprimé est retirée.
+- Rien n'est fait quand l'option est désactivée.
 
 ### À titre d'information : USDB Syncer
 

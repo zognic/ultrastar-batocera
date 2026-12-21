@@ -25,10 +25,27 @@ them. From another computer, that folder is on the Batocera network share (`\\BA
 Free songs: the [Creative Commons songs](https://github.com/UltraStar-Deluxe/songs) of the UltraStar Deluxe project,
 or your own music files turned into UltraStar songs.
 
-In the game list, everything about a song comes from its `.txt` file: artist, title, genre, year, and the files named by
-`#COVER` (cover), `#BACKGROUND` (fanart) and `#VIDEO` (video), when they are in the song's folder. Songs already in the list
-get a missing cover or fanart too; anything already set is kept. With no usable `#COVER`, a PNG or JPEG image of the
-song's folder (never the `#BACKGROUND` one) is the cover. Only with the option SONGS IN THE LIST on.
+### Covers and images in the game list
+
+With the option **Songs in the list** on (see [Options](options.md#songs-in-the-list)), every song of `roms/karaoke` is a game
+of the Karaoké system, and everything shown about it comes from its **`.txt` file**:
+
+| In the list | Taken from |
+|---|---|
+| Name | `Artist - Title` (plus "(Duo)" for a duet), from `#ARTIST` and `#TITLE` |
+| Genre, year | `#GENRE`, `#YEAR` |
+| Cover (image and thumbnail) | the file named by `#COVER` |
+| Fanart (background) | the file named by `#BACKGROUND` |
+| Video | the file named by `#VIDEO` |
+
+- The files must be in the song's folder.
+- **Fallback cover**: with no `#COVER`, or if the file it names is missing, a PNG or JPEG image of the song's folder is the
+  cover: one with `[CO]` or `cover` in its name first, otherwise the first one in alphabetical order. The `#BACKGROUND`
+  image is never used as a cover.
+- A song with no audio file is hidden, and so is a `.txt` that is not a song (it is shown again once the audio is there).
+- Nothing is created per song. An entry already in the list is only **completed** where its image, thumbnail or fanart
+  is empty: anything already set, your own edits included, is kept. The entry of a deleted `.txt` is removed.
+- Nothing is done when the option is off.
 
 ### For information: USDB Syncer
 

@@ -91,8 +91,6 @@ fichiers musicaux transformés en chansons UltraStar.
   d'UltraStar Deluxe (voir [LICENSE](LICENSE)).
 - Police Inter : SIL Open Font License 1.1 (`theme/fonts/Inter/LICENSE.txt`).
 - UltraStar Deluxe n'est pas inclus : le service télécharge l'AppImage depuis
-  [zognic/USDX](https://github.com/zognic/USDX/releases), un fork du jeu officiel. C'est le jeu officiel avec un seul
-  objectif : **lancer une chanson seule directement depuis EmulationStation** et **permettre le choix du profil**
-  (le nom) à la manette, sans clavier. Rien d'autre n'est modifié. Des pull requests sont ouvertes côté upstream
-  ([n° 1534](https://github.com/UltraStar-Deluxe/USDX/pull/1534), [n° 1535](https://github.com/UltraStar-Deluxe/USDX/pull/1535))
-  pour qu'une future version officielle le prenne en charge. En attendant, le fork fusionne automatiquement chaque release officielle.
+  [zognic/USDX](https://github.com/zognic/USDX/releases), une version modifiée du jeu officiel. Elle permet une meilleure
+  gestion des chansons dans EmulationStation et la sélection des joueurs à la manette. Le fork fusionne
+  automatiquement chaque release officielle.
