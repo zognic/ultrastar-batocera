@@ -27,6 +27,11 @@ Batocera (`\\BATOCERA\share\roms\karaoke`). Des chansons libres : les
 [chansons Creative Commons](https://github.com/UltraStar-Deluxe/songs) du projet UltraStar Deluxe, ou vos propres
 fichiers musicaux transformés en chansons UltraStar.
 
+Dans la liste des jeux, tout ce qui concerne une chanson vient de son fichier `.txt` : artiste, titre, genre, année, et les fichiers
+que nomment `#COVER` (pochette), `#BACKGROUND` (fanart) et `#VIDEO` (vidéo), s'ils sont dans le dossier de la chanson. Les chansons
+déjà dans la liste reçoivent aussi une pochette ou un fanart manquant ; ce qui est déjà renseigné est conservé. Sans `#COVER` utilisable, une image PNG ou JPEG
+du dossier de la chanson (jamais celle de `#BACKGROUND`) sert de pochette. Uniquement avec l'option CHANSONS DANS LA LISTE activée.
+
 ### À titre d'information : USDB Syncer
 
 [USDB Syncer](https://github.com/bohning/usdb_syncer) est un programme tiers, **qui ne fait pas partie de ce projet

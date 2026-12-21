@@ -25,6 +25,11 @@ them. From another computer, that folder is on the Batocera network share (`\\BA
 Free songs: the [Creative Commons songs](https://github.com/UltraStar-Deluxe/songs) of the UltraStar Deluxe project,
 or your own music files turned into UltraStar songs.
 
+In the game list, everything about a song comes from its `.txt` file: artist, title, genre, year, and the files named by
+`#COVER` (cover), `#BACKGROUND` (fanart) and `#VIDEO` (video), when they are in the song's folder. Songs already in the list
+get a missing cover or fanart too; anything already set is kept. With no usable `#COVER`, a PNG or JPEG image of the
+song's folder (never the `#BACKGROUND` one) is the cover. Only with the option SONGS IN THE LIST on.
+
 ### For information: USDB Syncer
 
 [USDB Syncer](https://github.com/bohning/usdb_syncer) is a third-party program, **not part of this project and no
