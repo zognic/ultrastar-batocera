@@ -142,14 +142,17 @@ if changes and os.path.exists(INI):
         with open(INI, "w", encoding="utf-8") as f:
             f.write("\n".join(new) + "\n")
 
-# --- microphones, for songs launched by the ultrastar emulator
-if os.environ.get("USDX_SYSTEM") and rom.lower().endswith(".txt") and os.path.exists(INI):
+# --- microphones: given to the players at every launch (UltraStar entry or song), and the connected ones
+# are written into the ES options (they show after EmulationStation restarts)
+if os.path.exists(INI):
     import json
     mics = os.path.join(CFG, "mics.py")
-    system = os.environ["USDX_SYSTEM"]
-    feats = "/userdata/system/configs/emulationstation/es_features_%s.cfg" % ("ultrastar_songs" if system == "karaoke" else system)
+    songs_mode = bool(os.environ.get("USDX_SYSTEM"))     # set by the ultrastar emulator (songs in the list)
+    feats = "/userdata/system/configs/emulationstation/es_features_%s.cfg" % ("ultrastar_songs" if songs_mode else "ultrastar")
     for cmd in (["assign", INI, json.dumps(opts)], ["features", feats]):
-        try:                              # never keeps a song from starting; stdout is evaluated by launch.sh
+        if cmd[0] == "features" and not os.path.exists(feats):
+            continue
+        try:                              # never keeps UltraStar from starting; stdout is evaluated by launch.sh
             subprocess.run([sys.executable, "-I", mics, *cmd], stdout=sys.stderr, timeout=15)
         except Exception as e:
             print(f"microphones: {e}", file=sys.stderr)

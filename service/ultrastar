@@ -303,6 +303,16 @@ if new != lines:
 EOF
 }
 
+# ---------------------------------------------------------------- microphones
+# On a machine with no microphone set yet in config.ini, give the connected ones to the players now (mics.py
+# does the same at every launch). Nothing is written if none is connected: it is tried again at the next boot.
+seed_mics() {
+    [ -f "$CFG/mics.py" ] && [ -f "$CFG/config.ini" ] || return 0
+    usdx_running && return 0
+    grep -q '^DeviceName\[' "$CFG/config.ini" && return 0
+    python3 -I "$CFG/mics.py" assign "$CFG/config.ini" '{}' 2>&1 | while read -r l; do log "microphones: $l"; done
+}
+
 # ---------------------------------------------------------------- example song
 # Installed once, on a first install with an empty song folder, so a new machine has something to sing.
 # Not reinstalled after the user deletes it, unless asked with "example". Existing songs are never touched.
@@ -514,6 +524,7 @@ install_release() {
     done
     tmp=$(mktemp); cp "$src/batocera/es_features_ultrastar_songs.cfg" "$tmp"
     install_if_changed "$tmp" "$CFG/es_features_ultrastar_songs.cfg"
+    python3 -I "$CFG/mics.py" features "$ESDIR/es_features_ultrastar.cfg" 2>/dev/null   # connected microphones in the ES options
     mkdir -p "$CFG/batocera-launch" && cp -a "$src/batocera/batocera-launch/." "$CFG/batocera-launch/"
     chmod 755 "$CFG/launch.sh"
     chmod 644 "$CFG/apply-options.py" "$CFG/dmd-lyrics.py" "$CFG/songs.py" "$CFG/mics.py" "$CFG/es_features_ultrastar_songs.cfg"
@@ -793,7 +804,7 @@ case "$1" in
         # up to v1.6.0 the previous service was kept as services/ultrastar.bak
         [ -f "$SELF.bak" ] && mkdir -p "$(dirname "$SELF_BAK")" && mv -f "$SELF.bak" "$SELF_BAK" \
             && log "previous service moved to $SELF_BAK"
-        ( update_appimage; ensure_fonts; check_release; install_example_song 0
+        ( update_appimage; ensure_fonts; check_release; seed_mics; install_example_song 0
           update_song_appimage; apply_songs_mode; refresh_songs ) </dev/null >/dev/null 2>&1 &
         ;;
     upgrade|selfupdate)

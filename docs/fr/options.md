@@ -15,7 +15,7 @@ Les libellés des options sont en anglais (GAME, SINGING, DISPLAY, SOUND, CONTRO
 | **Chansons** (SONGS) | chansons dans la liste (oui / non) |
 | **Jeu** (GAME) | base de scores, langue, difficulté, tri des chansons, présentation de la liste (liste, roulette, échiquier), regroupement par dossiers, affichage des scores, action après le choix d'une chanson, quitter sans confirmation (Q), vérification des chansons au démarrage ; avec les chansons dans la liste : demander qui chante, nombre de chanteurs |
 | **Chant** (SINGING) | délai du micro, seuil du micro (bruit de fond), amplification, effet des paroles, lignes de notes, bonus de phrase, score pendant le chant, barre de temps |
-| **Micros** (MICROPHONES) | le micro de chaque joueur, de 1 à 4 (avec les chansons dans la liste) |
+| **Micros** (MICROPHONES) | le micro de chaque joueur, de 1 à 4 |
 | **Affichage** (DISPLAY) | résolution (auto = celle de l'écran), plein écran, images par seconde, thème (Neon, Carbon, Modern, Deluxe), couleur du thème, vidéos, aperçu vidéo, taille de la vidéo, visualisation, fondu entre les écrans, paroles sur le DMD, leur synchronisation et leur délai |
 | **Son** (SOUND) | musique de fond et son volume, volume de l'aperçu, normalisation (ReplayGain) |
 | **Contrôles** (CONTROLS) | disposition de la manette (Xbox / Nintendo), manette dans UltraStar, souris |
@@ -38,15 +38,23 @@ et une vidéo pris dans le fichier de la chanson (voir [Pochettes et images](son
 - Redémarrez EmulationStation après le changement (la première fois, deux fois : le service télécharge la version entre-temps).
 - Les options ci-dessous n'apparaissent qu'avec l'option activée.
 
-### Chanteurs et micros (chansons dans la liste)
+### Chanteurs (chansons dans la liste)
 
 - **GAME → Ask who sings** : *Always* (par défaut) affiche l'écran « qui chante » avant la chanson, **gauche / droite** choisit un nom
   à la manette, **A** lance, **B** revient. *Never* chante tout de suite avec les chanteurs de la dernière session.
 - **GAME → Singers** : combien de personnes chantent (1, 2, 3, 4 ou 6). Réglable aussi chanson par chanson.
-- **MICROPHONES → Player 1 à 4** : *Automatic* (par défaut) donne les micros USB branchés aux joueurs dans l'ordre ; un adaptateur
-  SingStar stéréo donne sa voie gauche au joueur 1 et sa voie droite au joueur 2. Choisissez un micro pour l'imposer, ou *None*.
-  L'attribution se fait au lancement d'une chanson de la liste. Un micro branché pour la première fois apparaît dans les choix
-  après un redémarrage d'EmulationStation.
+
+### Micros
+
+Les micros sont donnés aux joueurs **automatiquement**, sans réglage :
+
+- **À chaque lancement** (l'entrée UltraStar ou une chanson), les micros branchés sont écrits dans la section `[Record]` de
+  `config.ini` : les micros USB vont aux joueurs dans l'ordre, et un adaptateur SingStar stéréo donne sa voie gauche au
+  joueur 1 et sa voie droite au joueur 2. Si aucun micro n'est branché, les réglages d'UltraStar sont laissés tels quels.
+- **Sur une machine où aucun micro n'est encore réglé**, le service fait la même chose à son démarrage : ils sont prêts avant
+  le premier lancement.
+- **MICROPHONES → Player 1 à 4** : *Automatic* (par défaut), ou un micro à imposer, ou *None*. Un micro branché pour la
+  première fois apparaît dans les choix après un redémarrage d'EmulationStation.
 
 ## Manette
 
